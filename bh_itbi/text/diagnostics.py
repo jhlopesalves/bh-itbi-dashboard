@@ -41,6 +41,18 @@ DIAGNOSTICS_DESCRIPTION = (
     "Os filtros compartilhados aplicam-se a esta seção. "
     "Cada análise declara sua janela temporal e sua amostra."
 )
+TRANSACTIONS_TITLE = "Transações por bairro"
+TRANSACTIONS_SUBTITLE = (
+    f"Registros elegíveis do recorte ativo; os {cfg.TRANSACTIONS_TOP_N} bairros "
+    "com mais transações."
+)
+TRANSACTIONS_FOOTNOTE = (
+    "Contagem dos mesmos registros elegíveis usados nos indicadores do topo, "
+    "no bairro informado em cada registro. Bairros fora do ranking não aparecem."
+)
+TRANSACTIONS_SERIES_LABEL = "Registros elegíveis"
+TRANSACTIONS_EMPTY_MESSAGE = "Sem transações no recorte selecionado."
+NEIGHBOURHOOD_TRANSACTIONS_HOVER = "%{y}<br>Transações: %{x:,.0f}<extra></extra>"
 TAX_TITLE = "Valor declarado frente à base de cálculo"
 TAX_SUBTITLE = (
     "Parcela trimestral de transações com valor declarado inferior "

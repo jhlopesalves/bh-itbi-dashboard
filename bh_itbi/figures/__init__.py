@@ -8,6 +8,7 @@ from bh_itbi.figures.diagnostics import (
     age_segments,
     distance_figure,
     heaping_figure,
+    neighbourhood_transactions_figure,
     tax_base_figure,
 )
 from bh_itbi.figures.distribution import distribution_figure
@@ -46,6 +47,7 @@ __all__ = [
     "map_figure",
     "neighbourhood_comparison_data",
     "neighbourhood_trajectories_figure",
+    "neighbourhood_transactions_figure",
     "pattern_figures",
     "ribbon_grid",
     "tax_base_figure",

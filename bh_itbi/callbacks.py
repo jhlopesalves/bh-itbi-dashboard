@@ -24,6 +24,7 @@ from bh_itbi.figures import (
     map_figure,
     neighbourhood_comparison_data,
     neighbourhood_trajectories_figure,
+    neighbourhood_transactions_figure,
     pattern_figures,
     tax_base_figure,
     temporal_figure,
@@ -100,6 +101,7 @@ DIAGNOSTICS_OUTPUTS: dict[str, Output] = {
     "age_subtitle": Output("age-subtitle", "children"),
     "age_note": Output("age-note", "children"),
     "distance_figure": Output("distance-figure", "figure"),
+    "transactions_figure": Output("transactions-figure", "figure"),
     "heaping_caption": Output("heaping-caption", "children"),
     "diagnostic_scope": Output("diagnostic-scope", "children"),
 }
@@ -323,6 +325,7 @@ def _register_diagnostics_callback(
             "age_subtitle": view.age_subtitle,
             "age_note": view.age_note,
             "distance_figure": distance_figure(view.distance),
+            "transactions_figure": neighbourhood_transactions_figure(view.transactions),
             "heaping_caption": view.heaping_caption,
             "diagnostic_scope": view.diagnostic_scope,
         }

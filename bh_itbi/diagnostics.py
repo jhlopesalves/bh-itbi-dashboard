@@ -19,6 +19,7 @@ from bh_itbi.config import (
     HEAPING_YEARS,
     START_YEAR,
     TAX_BASE_MINIMUM,
+    TRANSACTIONS_TOP_N,
 )
 from bh_itbi.filters import positive_area
 from bh_itbi.stats import quantile_table
@@ -31,6 +32,7 @@ __all__ = [
     "distance_table",
     "heaping_summary",
     "heaping_table",
+    "neighbourhood_transactions_table",
     "tax_base_table",
 ]
 
@@ -47,6 +49,19 @@ def tax_base_table(frame: pd.DataFrame) -> pd.DataFrame:
     )
     result.loc[result["n"] < TAX_BASE_MINIMUM, "share"] = np.nan
     return result.reset_index()
+
+
+def neighbourhood_transactions_table(
+    frame: pd.DataFrame, top: int = TRANSACTIONS_TOP_N
+) -> pd.DataFrame:
+    """Count the eligible records of each neighbourhood and keep the busiest ones.
+
+    The input is already restricted by the shared filters, so the counts describe
+    the same population as the page's headline figures.
+    """
+    counts = frame["neighbourhood"].value_counts()
+    counts = counts[counts > 0].head(top)
+    return counts.rename_axis("neighbourhood").reset_index(name="n")
 
 
 def heaping_table(frame: pd.DataFrame) -> pd.DataFrame:
