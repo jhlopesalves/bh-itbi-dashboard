@@ -35,11 +35,14 @@ from bh_itbi.text.diagnostics import (
     HEAPING_HOVER,
     HEAPING_OTHER_BINS_LABEL,
     HEAPING_ROUND_BINS_LABEL,
+    NEIGHBOURHOOD_TRANSACTIONS_HOVER,
     NOMINAL_DECLARED_AXIS_TITLE,
     TAX_BASE_EMPTY_MESSAGE,
     TAX_HOVER,
     TAX_MILESTONE_LABELS,
     TAX_SHARE_AXIS_TITLE,
+    TRANSACTIONS_EMPTY_MESSAGE,
+    TRANSACTIONS_SERIES_LABEL,
     age_row_tooltip,
 )
 from bh_itbi.text.shared import (
@@ -301,6 +304,29 @@ def heaping_figure(table: pd.DataFrame) -> go.Figure:
     fig.update_layout(barmode="overlay", margin={"l": 50, "r": 18, "t": 12})
     fig.update_xaxes(title_text=NOMINAL_DECLARED_AXIS_TITLE, tickformat=",.0f", nticks=5)
     fig.update_yaxes(title_text=TRANSACTIONS_AXIS_TITLE, rangemode="tozero")
+    return fig
+
+
+def neighbourhood_transactions_figure(table: pd.DataFrame) -> go.Figure:
+    """Rank neighbourhoods by their number of eligible records in the active filters."""
+    if table.empty:
+        return empty_figure(TRANSACTIONS_EMPTY_MESSAGE)
+    # Horizontal bars list from the bottom up, so sort ascending to put the largest on top.
+    ordered = table.sort_values("n")
+    fig = go.Figure(
+        go.Bar(
+            x=ordered["n"],
+            y=ordered["neighbourhood"].astype(str).str.title(),
+            orientation="h",
+            name=TRANSACTIONS_SERIES_LABEL,
+            marker={"color": TEAL, "line": {"width": 0}},
+            hovertemplate=NEIGHBOURHOOD_TRANSACTIONS_HOVER,
+        )
+    )
+    themed(fig)
+    fig.update_layout(margin={"l": 50, "r": 18, "t": 12})
+    fig.update_xaxes(title_text=TRANSACTIONS_AXIS_TITLE, rangemode="tozero")
+    fig.update_yaxes(title_text="", showgrid=False)
     return fig
 
 

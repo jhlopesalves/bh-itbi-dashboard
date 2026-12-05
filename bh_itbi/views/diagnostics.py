@@ -11,6 +11,7 @@ from bh_itbi.diagnostics import (
     distance_table,
     heaping_summary,
     heaping_table,
+    neighbourhood_transactions_table,
     tax_base_table,
 )
 from bh_itbi.filters import Filters, filter_transactions
@@ -26,6 +27,7 @@ class DiagnosticsView:
     heaping: pd.DataFrame
     age: AgePremiums
     distance: pd.DataFrame
+    transactions: pd.DataFrame
     age_subtitle: str
     age_note: str
     heaping_caption: str
@@ -59,6 +61,7 @@ def build_diagnostics_view(frame: pd.DataFrame, filters: Filters) -> Diagnostics
         heaping=heaping,
         age=age,
         distance=distance_table(rows),
+        transactions=neighbourhood_transactions_table(rows),
         age_subtitle=age_subtitle(
             filters.property_type,
             filters.start_year,

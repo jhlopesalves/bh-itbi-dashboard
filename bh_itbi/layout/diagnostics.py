@@ -61,6 +61,19 @@ def _distance_card() -> html.Section:
     )
 
 
+def _transactions_card() -> html.Section:
+    """Render the transaction count by neighbourhood."""
+    return card(
+        diagnostics_copy.TRANSACTIONS_TITLE,
+        diagnostics_copy.TRANSACTIONS_SUBTITLE,
+        [
+            graph("transactions-figure"),
+            html.P(diagnostics_copy.TRANSACTIONS_FOOTNOTE, className="card-footnote"),
+        ],
+        class_name="transactions-card",
+    )
+
+
 def diagnostics_panel() -> html.Div:
     """Build the diagnostics tab panel."""
     return html.Div(
@@ -77,7 +90,13 @@ def diagnostics_panel() -> html.Div:
             ),
             html.P(id="diagnostic-scope", className="scope-banner", role="status"),
             html.Div(
-                [_tax_base_card(), _heaping_card(), _age_premium_card(), _distance_card()],
+                [
+                    _tax_base_card(),
+                    _heaping_card(),
+                    _age_premium_card(),
+                    _distance_card(),
+                    _transactions_card(),
+                ],
                 className="diagnostics-grid",
             ),
         ],

@@ -247,6 +247,7 @@ h2 { font-family: var(--serif); font-size: 21px; font-weight: 400; line-height: 
 .scope-banner { padding: 10px 16px; border-left: 2px solid var(--teal); background: var(--paper-2); color: var(--ink-2); font-size: 12px; margin-bottom: 26px; overflow-wrap: anywhere; }
 .diagnostics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
 .diagnostics-grid .card-heading { min-height: 78px; }
+.diagnostics-grid > .transactions-card { grid-column: 1 / -1; }
 .model-metrics { display: flex; margin-bottom: 28px; padding: 18px 0 8px; border-top: 1px solid var(--rule); }
 .model-metrics > div { display: flex; flex-direction: column; border-left: 1px solid var(--rule-faint); padding: 0 32px; }
 .model-metrics > div:first-child { border: none; padding-left: 0; }
