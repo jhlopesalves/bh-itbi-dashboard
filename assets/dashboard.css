@@ -15,10 +15,10 @@
   --reference-width: 0.9px;
   /* Accent: used sparingly, never as an ambient tone */
   --teal: #1d6f73;
-  /* Rules */
-  --rule: #d5dbd6;
-  --rule-faint: #e3e8e4;
-  --rule-interactive: #9eaba3;
+  /* Rules: neutral greys on the paper's own hue */
+  --rule: #d9d9d7;
+  --rule-faint: #e7e7e5;
+  --rule-interactive: #a7a7a5;
   --sans: Inter, "Segoe UI", "Ubuntu Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   --serif: "Source Serif 4", "Iowan Old Style", Charter, "Noto Serif", "Palatino Linotype",
     Georgia, serif;
@@ -27,7 +27,7 @@
   --Dash-Fill-Interactive-Strong: var(--teal);
   --Dash-Fill-Interactive-Weak: var(--rule-faint);
   --Dash-Fill-Primary-Hover: var(--paper-2);
-  --Dash-Fill-Primary-Active: #dfe6e0;
+  --Dash-Fill-Primary-Active: #e4e4e2;
   --Dash-Fill-Disabled: var(--rule);
   --Dash-Stroke-Strong: var(--rule);
   --Dash-Stroke-Weak: var(--rule-faint);
@@ -138,7 +138,7 @@ label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .09em
 }
 .view-tab-selected {
   background: #fff;
-  border-color: #c5d5d2;
+  border-color: #d1d1cf;
   color: var(--teal);
   font-weight: 600;
 }
