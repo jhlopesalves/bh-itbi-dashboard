@@ -1,76 +1,92 @@
-"""User-visible Portuguese copy."""
+"""User-visible overview copy and bilingual figure text helpers."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
 from bh_itbi import config as cfg
+from bh_itbi.config import Lang
 from bh_itbi.formatting import (
     number,
     number_word,
 )
-from bh_itbi.text.shared import CITY_REFERENCE_EXTRA, TRACE_NAME_EXTRA, TRANSACTIONS_HOVER
+from bh_itbi.text.tables import tr
 
-TEMPORAL_HOVER = (
-    "<b>%{customdata[0]}</b><br>Mediana: R$ %{y:,.0f}/m²"
-    "<br>P25–P75: %{customdata[2]} a %{customdata[3]}" + TRANSACTIONS_HOVER + TRACE_NAME_EXTRA
-)
-TEMPORAL_REFERENCE_HOVER = (
-    "%{customdata[0]}<br>BH: R$ %{y:,.0f}/m²" + TRANSACTIONS_HOVER + TRACE_NAME_EXTRA
-)
-TRAJECTORIES_HOVER = (
-    "%{customdata[0]}<br>Mediana: R$ %{y:,.0f}/m²" + TRANSACTIONS_HOVER + TRACE_NAME_EXTRA
-)
-CITY_TRAJECTORY_HOVER = (
-    "%{customdata[0]}<br>BH: R$ %{y:,.0f}/m²"
-    + TRANSACTIONS_HOVER
-    + f"<extra>{CITY_REFERENCE_EXTRA}</extra>"
-)
-MAP_HOVER = (
-    "<b>%{customdata[1]}</b><br>%{customdata[2]}"
-    "<br>Valor declarado real: R$ %{marker.color:,.0f}/m²"
-    "<br>Área construída: %{customdata[3]} m²"
-    "<br>%{customdata[4]}<extra></extra>"
-)
-DISTRIBUTION_LABELS: dict[str, str] = {
-    "price_per_m2_brl_real": "Valor declarado real (R$/m²)",
-    "price_per_m2_brl": "Valor declarado nominal (R$/m²)",
-    "value_declared_brl": "Valor declarado nominal (R$)",
-}
-TEMPORAL_EMPTY_MESSAGE = (
-    f"São necessárias {cfg.TEMPORAL_MINIMUM} transações por mês e tipo.<br>Amplie o recorte."
-)
-MAP_EMPTY_MESSAGE = "Sem registros neste recorte que atendam aos critérios do mapa."
-DISTRIBUTION_EMPTY_MESSAGE = (
-    f"São necessários ao menos {cfg.DISTRIBUTION_MINIMUM} valores válidos."
-)
-MAP_COLORBAR_TITLE = "R$/m²<br>real"
-LOG_CURRENCY_AXIS_TITLE = "R$ · escala logarítmica"
-DISTRIBUTION_HOVER = (
-    "%{customdata[0]} a %{customdata[1]}<br>Transações: %{y:,.0f}" + TRACE_NAME_EXTRA
-)
-COMPARISON_AXIS_TITLE = f"R$/m², valores reais (IPCA {cfg.IPCA_BASE}) · escala log"
+
+def distribution_labels(lang: Lang = "pt") -> dict[str, str]:
+    """Return localised labels for the distribution measure selector."""
+    keys = ("price_per_m2_brl_real", "price_per_m2_brl", "value_declared_brl")
+    return {key: tr(f"overview.distribution.metric.{key}", lang) for key in keys}
+
+
+def temporal_empty_message(lang: Lang = "pt") -> str:
+    """Return the monthly trend empty-state text."""
+    return tr("overview.trend.empty", lang).format(minimum=cfg.TEMPORAL_MINIMUM)
+
+
+def distribution_empty_message(lang: Lang = "pt") -> str:
+    """Return the distribution empty-state text."""
+    return tr("overview.distribution.empty", lang).format(minimum=cfg.DISTRIBUTION_MINIMUM)
+
+
+def comparison_axis_title(lang: Lang = "pt") -> str:
+    """Return the neighbourhood comparison log-scale x-axis caption."""
+    return tr("overview.comparison.x_axis", lang).format(ipca_base=cfg.IPCA_BASE_BY_LANG[lang])
+
+
+def trend_subtitle(lang: Lang = "pt") -> str:
+    """Return the monthly trend subtitle in ``lang``."""
+    return tr("overview.trend.subtitle", lang).format(minimum=cfg.TEMPORAL_MINIMUM)
+
+
+def trajectories_subtitle(lang: Lang = "pt") -> str:
+    """Return the quarterly neighbourhood trajectories subtitle in ``lang``."""
+    return tr("overview.trajectories.subtitle", lang).format(
+        quarter_minimum=cfg.NEIGHBOURHOOD_QUARTER_MINIMUM,
+        city_minimum=cfg.TEMPORAL_MINIMUM,
+    )
+
+
+def comparison_empty_message(lang: Lang = "pt") -> str:
+    """Return the neighbourhood comparison empty-state message."""
+    return tr("overview.comparison.empty", lang).format(minimum=cfg.COMPARISON_MINIMUM)
+
+
+def comparison_summary_suffix(lang: Lang = "pt") -> str:
+    """Return the interval-summary count suffix for sparse neighbourhoods."""
+    return tr("overview.comparison.summary_suffix", lang).format(minimum=cfg.RIDGE_MINIMUM)
+
+
+TEMPORAL_HOVER = tr("overview.trend.hover", "pt")
+TEMPORAL_REFERENCE_HOVER = tr("overview.trend.reference_hover", "pt")
+TRAJECTORIES_HOVER = tr("overview.trajectories.hover", "pt")
+CITY_TRAJECTORY_HOVER = tr("overview.trajectories.city_hover", "pt")
+MAP_HOVER = tr("overview.map.hover", "pt")
+DISTRIBUTION_LABELS: dict[str, str] = distribution_labels("pt")
+TEMPORAL_EMPTY_MESSAGE = temporal_empty_message("pt")
+MAP_EMPTY_MESSAGE = tr("overview.map.empty", "pt")
+DISTRIBUTION_EMPTY_MESSAGE = distribution_empty_message("pt")
+MAP_COLORBAR_TITLE = tr("overview.map.colorbar_title", "pt")
+LOG_CURRENCY_AXIS_TITLE = tr("overview.distribution.x_axis", "pt")
+DISTRIBUTION_HOVER = tr("overview.distribution.hover", "pt")
+COMPARISON_AXIS_TITLE = comparison_axis_title("pt")
 OVERVIEW_EYEBROW = "RESUMO ESTATÍSTICO DO RECORTE"
 KPI_COUNT_LABEL = "Transações elegíveis"
 KPI_COUNT_UNIT = "registros no recorte ativo"
 KPI_LATEST_LABEL = "Mediana real no último ano"
 KPI_REAL_LABEL = "Mediana real por m²"
-KPI_REAL_UNIT = f"R$/m² · corrigida pelo IPCA de {cfg.IPCA_BASE}"
+KPI_REAL_UNIT = f"R$/m², corrigida pelo IPCA de {cfg.IPCA_BASE}"
 KPI_COVERAGE_LABEL = "Geolocalização por face"
 KPI_COVERAGE_UNIT = "dos registros com centroide de face de quadra"
-MAP_TITLE = "Distribuição espacial do valor declarado"
-MAP_SUBTITLE = (
-    "Cor: valor declarado real por m² (IPCA), em escala fixa para todo o período. "
-    "Área do marcador: área construída, em escala fixa. "
-    "Um clique filtra pelo bairro informado no registro."
-)
+MAP_TITLE = tr("overview.map.title", "pt")
+MAP_SUBTITLE = tr("overview.map.subtitle", "pt")
 MAP_STYLE_LABEL = "Fundo do mapa"
 MAP_STYLE_OPTIONS: tuple[tuple[str, str], ...] = (
     ("Com ruas", "carto-voyager"),
     ("Sem fundo", "white-bg"),
 )
-DISTRIBUTION_TITLE = "Distribuição dos valores"
-DISTRIBUTION_SUBTITLE = "Todas as observações válidas, sem truncamento das caudas."
+DISTRIBUTION_TITLE = tr("overview.distribution.title", "pt")
+DISTRIBUTION_SUBTITLE = tr("overview.distribution.subtitle", "pt")
 DISTRIBUTION_METRIC_LABEL = "Medida da distribuição"
 DISTRIBUTION_QUARTILE_LABELS: tuple[str, str, str] = ("P25", "Mediana", "P75")
 DISTRIBUTION_EMPTY_SUMMARY = "Amostra insuficiente para resumir esta distribuição."
@@ -85,31 +101,21 @@ GEOGRAPHY_NOTE_BODY = (
     "Ao clicar, o filtro usa o bairro informado no registro, "
     "sem inferir seus limites a partir das coordenadas."
 )
-TREND_TITLE = "Evolução mensal do valor real"
-TREND_SUBTITLE = (
-    "Mediana e intervalo interquartil (P25–P75), corrigidos pelo IPCA. "
-    f"Mínimo de {cfg.TEMPORAL_MINIMUM} transações por mês e tipo."
-)
+TREND_TITLE = tr("overview.trend.title", "pt")
+TREND_SUBTITLE = trend_subtitle("pt")
 TREND_FOOTNOTE = (
     "A faixa representa a dispersão entre transações, não um intervalo de confiança. "
     "Com recorte geográfico, a linha pontilhada mantém a referência municipal "
     "do mesmo tipo e período."
 )
-COMPARISON_TITLE = "Comparação entre bairros"
-COMPARISON_SUBTITLE = (
-    "Distribuição do preço por m² em cada bairro. Faixa escura: P25–P75; "
-    "linha clara: mediana. Escala de densidade comum a todos os bairros."
-)
-COMPARISON_INTERVAL_SUBTITLE = "Ponto: mediana. Faixa escura: P25–P75. Faixa clara: P10–P90."
+COMPARISON_TITLE = tr("overview.comparison.title", "pt")
+COMPARISON_SUBTITLE = tr("overview.comparison.subtitle", "pt")
+COMPARISON_INTERVAL_SUBTITLE = tr("overview.comparison.interval_subtitle", "pt")
 _REFERENCE_NEIGHBOURHOODS = (
     f"{number_word(len(cfg.DEFAULT_NEIGHBOURHOODS))} bairros de referência"
 )
-TRAJECTORIES_TITLE = "Trajetórias trimestrais por bairro"
-TRAJECTORIES_SUBTITLE = (
-    f"Medianas reais por trimestre, com referência municipal. Mínimo de "
-    f"{cfg.NEIGHBOURHOOD_QUARTER_MINIMUM} transações por bairro e trimestre; "
-    f"{cfg.TEMPORAL_MINIMUM} para a referência de BH."
-)
+TRAJECTORIES_TITLE = tr("overview.trajectories.title", "pt")
+TRAJECTORIES_SUBTITLE = trajectories_subtitle("pt")
 
 
 def kpi_coverage_value(geocoded: int, total: int) -> str:
@@ -119,7 +125,7 @@ def kpi_coverage_value(geocoded: int, total: int) -> str:
 
 def kpi_latest_unit(latest_year: int) -> str:
     """Display the selected end year and the real-price reference period."""
-    return f"R$/m² · {latest_year} · corrigida pelo IPCA de {cfg.IPCA_BASE}"
+    return f"R$/m² ({latest_year}), corrigida pelo IPCA de {cfg.IPCA_BASE}"
 
 
 def kpi_coverage_note(geocoded: int, total: int) -> str:

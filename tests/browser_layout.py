@@ -199,7 +199,7 @@ def check_overview_legends(page: Page, url: str) -> None:
     page.wait_for_function(
         """() => {
             const plot = document.querySelector('#trend-figure .js-plotly-plot');
-            return plot?.data?.some(t => t.name === 'BH · Apartamentos');
+            return plot?.data?.some(t => t.name === 'BH (Apartamentos)');
         }"""
     )
     assert_no_plot_annotations(page, "trend-figure", "neighbourhood-figure")
@@ -208,20 +208,20 @@ def check_overview_legends(page: Page, url: str) -> None:
         """() => {
             const plot = document.querySelector('#trend-figure .js-plotly-plot');
             const apt = plot.data.filter(t => t.legendgroup === 'apartment');
-            const ref = plot.data.find(t => t.name === 'BH · Apartamentos');
+            const ref = plot.data.find(t => t.name === 'BH (Apartamentos)');
             return apt.every(t => t.visible === 'legendonly') && ref?.visible !== 'legendonly';
         }"""
     )
-    click_legend_item(page, "trend-figure", "BH · Apartamentos")
+    click_legend_item(page, "trend-figure", "BH (Apartamentos)")
     page.wait_for_function(
         """() => {
             const plot = document.querySelector('#trend-figure .js-plotly-plot');
-            const ref = plot.data.find(t => t.name === 'BH · Apartamentos');
+            const ref = plot.data.find(t => t.name === 'BH (Apartamentos)');
             return ref?.visible === 'legendonly';
         }"""
     )
     click_legend_item(page, "trend-figure", "Apartamentos")
-    click_legend_item(page, "trend-figure", "BH · Apartamentos")
+    click_legend_item(page, "trend-figure", "BH (Apartamentos)")
     page.locator("#reset-filters").click()
     expect(page).to_have_url(re.compile(re.escape(url) + r"/$"))
 
@@ -243,7 +243,7 @@ def check_models_legends(page: Page) -> None:
     wait_for_plot(page, "hedonic-figure", min_traces=10)
     assert_no_plot_annotations(page, "hedonic-figure")
 
-    click_legend_item(page, "hedonic-figure", "Índice hedônico · IC 95%")
+    click_legend_item(page, "hedonic-figure", "Índice hedônico (IC 95%)")
     page.wait_for_function(
         """() => {
             const plot = document.querySelector('#hedonic-figure .js-plotly-plot');
@@ -251,7 +251,7 @@ def check_models_legends(page: Page) -> None:
             return index.length === 3 && index.every(t => t.visible === 'legendonly');
         }"""
     )
-    click_legend_item(page, "hedonic-figure", "Índice hedônico · IC 95%")
+    click_legend_item(page, "hedonic-figure", "Índice hedônico (IC 95%)")
     page.wait_for_function(
         """() => document.querySelector('#hedonic-figure .js-plotly-plot')
             .data.filter(t => t.legendgroup === 'hedonic_index')
@@ -278,7 +278,7 @@ def check_tax_milestone_labels(page: Page) -> None:
     """Measure the rendered labels and check the selected end-year tick bound."""
     wait_for_plot(page, "tax-figure", min_traces=2)
     labels = page.locator("#tax-figure .annotation-text")
-    expect(labels).to_have_text(["Tema 1113 (STJ)", "Lei 11.530", "Dec. 18.735"])
+    expect(labels).to_have_text(["Tema 1113 (STJ)", "Lei 11.530", "Decreto 18.735"])
     box = page.locator("#tax-figure").bounding_box()
     assert box is not None
     bounds = []
@@ -385,7 +385,7 @@ def check_selection(page: Page, url: str) -> None:
     )
     expect(page.locator("#kpi-latest-real")).to_be_visible()
     latest_unit = page.locator("#kpi-latest-real-unit")
-    expect(latest_unit).to_contain_text("· 2024 ·", timeout=45_000)
+    expect(latest_unit).to_contain_text("(2024),", timeout=45_000)
     expect(page).to_have_url(url + "/" + search)
     history_size = page.evaluate("history.length")
     slider.focus()
@@ -397,7 +397,7 @@ def check_selection(page: Page, url: str) -> None:
     expect(page).to_have_url(re.compile(re.escape(url) + r"/$"))
     expect(page.locator("#property-type")).to_contain_text("Apartamentos e casas")
     expect(slider).to_have_attribute("aria-valuenow", "2016")
-    expect(latest_unit).to_contain_text("· 2025 ·", timeout=45_000)
+    expect(latest_unit).to_contain_text("(2025),", timeout=45_000)
     assert page.evaluate("history.length") == history_size
 
 
@@ -409,9 +409,9 @@ def check_pattern_panels(page: Page, width: int) -> None:
     )
     expect(card.locator(".pattern-counts")).to_have_text(
         [
-            "35 bairros · 19 firmes · 16 de fronteira",
-            "51 bairros · 10 firmes · 41 de fronteira",
-            "17 bairros · 5 firmes · 12 de fronteira",
+            "35 bairros (19 firmes, 16 de fronteira)",
+            "51 bairros (10 firmes, 41 de fronteira)",
+            "17 bairros (5 firmes, 12 de fronteira)",
         ]
     )
     expect(card.get_by_role("link", name="Consultar a auditoria")).to_be_visible()

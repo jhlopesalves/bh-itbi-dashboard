@@ -13,6 +13,7 @@ from bh_itbi.config import (
     DISTANCE_PAD_FRACTION,
     DISTANCE_PERIODS,
     DISTANCE_PRICE_STEP,
+    Lang,
 )
 
 # Surface and ink tokens mirrored in assets/dashboard.css :root.
@@ -180,14 +181,14 @@ def padded_price_range(
     return lower, upper
 
 
-def themed(fig: go.Figure, *, height: int = 360) -> go.Figure:
+def themed(fig: go.Figure, *, height: int = 360, lang: Lang = "pt") -> go.Figure:
     """Apply the publication theme; HTML owns chart titles and explanatory copy."""
     fig.update_layout(
         template="plotly_white",
         paper_bgcolor=TRANSPARENT,
         plot_bgcolor=TRANSPARENT,
         font={"family": FONT, "size": 12, "color": INK},
-        separators=",.",
+        separators=",." if lang == "pt" else ".,",
         colorway=[INK],
         height=height,
         margin={"l": 65, "r": 22, "t": 18, "b": 8},
@@ -241,9 +242,9 @@ def themed(fig: go.Figure, *, height: int = 360) -> go.Figure:
     return fig
 
 
-def empty_figure(message: str, height: int = 360) -> go.Figure:
+def empty_figure(message: str, height: int = 360, lang: Lang = "pt") -> go.Figure:
     """Return a themed blank figure displaying a centred empty-state message."""
-    fig = themed(go.Figure(), height=height)
+    fig = themed(go.Figure(), height=height, lang=lang)
     fig.update_layout(showlegend=False)
     fig.add_annotation(
         x=0.5,

@@ -103,7 +103,7 @@ def test_shared_link_initialises_controls_and_connected_figures(app):
     assert "Savassi" in result["scope-label"]["children"]
     assert result["geo-map"]["figure"]["layout"]["map"]["style"] == "white-bg"
     axis_title = result["distribution-figure"]["figure"]["layout"]["xaxis"]["title"]["text"]
-    assert axis_title == "R$ · escala logarítmica"
+    assert axis_title == "R$ (escala logarítmica)"
     diagnostic = post_callback(app, "tax-figure.figure", [*controls[:3], "diagnostics"])
     assert "Savassi" in diagnostic["diagnostic-scope"]["children"]
 

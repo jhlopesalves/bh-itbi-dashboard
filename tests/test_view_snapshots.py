@@ -579,7 +579,7 @@ def test_categorical_legends_group_series_and_omit_end_label_metadata(
             assert last_band < first_median
         assert bool(references) == bool(neighbourhoods)
         for ref in references:
-            assert ref["name"].startswith("BH · ")
+            assert ref["name"].startswith("BH (")
             assert ref["line"] == REFERENCE
 
 

@@ -1,33 +1,41 @@
-"""User-visible Portuguese copy."""
+"""User-visible copy shared across dashboard views and bilingual figures."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
 from bh_itbi import config as cfg
+from bh_itbi.config import Lang
+from bh_itbi.text.tables import tr
 
-TYPE_LABELS: dict[str, str] = {"apartment": "Apartamentos", "house": "Casas"}
-ALL_TYPES_LABEL = "Apartamentos e casas"
+
+def type_labels(lang: Lang = "pt") -> dict[str, str]:
+    """Return localised labels for residential property types."""
+    return {kind: tr(f"shared.type.{kind}", lang) for kind in ("apartment", "house")}
+
+
+def composition_labels(lang: Lang = "pt") -> dict[str, str]:
+    """Return localised labels for hedonic and age composition terms."""
+    keys = ("neighbourhood", "area", "age_band", "property_type", "quarter")
+    return {key: tr(f"shared.composition.{key}", lang) for key in keys}
+
+
+def age_labels(lang: Lang = "pt") -> dict[str, str]:
+    """Return localised labels for building-age bands."""
+    return {band: tr(f"shared.age.{band}", lang) for band in cfg.AGE_BANDS}
+
+
+TYPE_LABELS: dict[str, str] = type_labels("pt")
+ALL_TYPES_LABEL = tr("shared.all_types", "pt")
 PERIOD_LABEL = "Período"
 ALL_NEIGHBOURHOODS_LABEL = "Toda a cidade"
-UNKNOWN_NEIGHBOURHOOD_LABEL = "Bairro não informado"
-CITY_NAME = "Belo Horizonte"
-CITY_REFERENCE_EXTRA = "Referência municipal"
+UNKNOWN_NEIGHBOURHOOD_LABEL = tr("shared.unknown_neighbourhood", "pt")
+CITY_NAME = tr("shared.city_name", "pt")
+CITY_REFERENCE_EXTRA = tr("shared.city_reference", "pt")
 TRACE_NAME_EXTRA = "<extra>%{fullData.name}</extra>"
-TRANSACTIONS_HOVER = "<br>Transações: %{customdata[1]}"
-AGE_LABELS: dict[str, str] = {
-    "new": "Até 2 anos / na planta",
-    "3_10": "3 a 10 anos",
-    "11_25": "11 a 25 anos",
-    "26_plus": "26 anos ou mais",
-}
-COMPOSITION_LABELS: dict[str, str] = {
-    "neighbourhood": "Bairro",
-    "area": "Área",
-    "age_band": "Faixa de idade",
-    "property_type": "Tipo",
-    "quarter": "Trimestre",
-}
+TRANSACTIONS_HOVER = tr("shared.transactions_hover", "pt")
+AGE_LABELS: dict[str, str] = age_labels("pt")
+COMPOSITION_LABELS: dict[str, str] = composition_labels("pt")
 DROPDOWN_LABELS: dict[str, str] = {
     "select_all": "Selecionar todos",
     "deselect_all": "Limpar todos",
@@ -42,7 +50,7 @@ TAB_LABELS: tuple[tuple[str, str], ...] = (
     ("diagnostics", "Diagnósticos"),
     ("models", "Índices e trajetórias"),
 )
-APP_TITLE = "Painel do Mercado Residencial de Belo Horizonte"
+APP_TITLE = tr("manifest.name", "pt")
 APP_UPDATE_TITLE = "Atualizando…"
 APP_SUBTITLE = "Panorama analítico do mercado residencial a partir dos registros do ITBI."
 MEASUREMENT_NOTE = (
@@ -78,9 +86,9 @@ FILTER_NOTE_MODELS = (
     f"Índices estimados sobre populações fixas de {cfg.START_YEAR}–{cfg.END_YEAR}; "
     "os filtros não se aplicam a esta seção."
 )
-LOADING_MESSAGE = "Carregando dados…"
-REAL_PRICE_AXIS_TITLE = "R$/m² · IPCA"
-TRANSACTIONS_AXIS_TITLE = "Transações"
+LOADING_MESSAGE = tr("shared.loading", "pt")
+REAL_PRICE_AXIS_TITLE = tr("shared.real_price_axis", "pt")
+TRANSACTIONS_AXIS_TITLE = tr("shared.transactions_axis", "pt")
 
 
 def period_text(start_year: int, end_year: int) -> str:
@@ -94,4 +102,4 @@ def scope_text(
     """Describe the active property type, year range and neighbourhood selection."""
     label = TYPE_LABELS.get(property_type, ALL_TYPES_LABEL)
     names = ", ".join(n.title() for n in neighbourhoods) or ALL_NEIGHBOURHOODS_LABEL
-    return f"{label} · {period_text(start_year, end_year)} · {names}"
+    return f"{label}, {period_text(start_year, end_year)}: {names}"

@@ -6,34 +6,33 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from bh_itbi.config import DISTRIBUTION_BINS, DISTRIBUTION_MINIMUM, DISTRIBUTION_TICK_LIMIT
+from bh_itbi.config import (
+    DISTRIBUTION_BINS,
+    DISTRIBUTION_MINIMUM,
+    DISTRIBUTION_TICK_LIMIT,
+    Lang,
+)
 from bh_itbi.formatting import compact_number, currency
-from bh_itbi.text.overview import (
-    DISTRIBUTION_EMPTY_MESSAGE,
-    DISTRIBUTION_HOVER,
-    LOG_CURRENCY_AXIS_TITLE,
-)
-from bh_itbi.text.shared import (
-    TRANSACTIONS_AXIS_TITLE,
-    TYPE_LABELS,
-)
+from bh_itbi.text.overview import distribution_empty_message
+from bh_itbi.text.shared import type_labels
+from bh_itbi.text.tables import tr
 from bh_itbi.theme import TYPE_STYLES, empty_figure, themed
 
 
-def distribution_figure(frame: pd.DataFrame, column: str) -> go.Figure:
+def distribution_figure(frame: pd.DataFrame, column: str, lang: Lang = "pt") -> go.Figure:
     """Shared geometric bins show every positive value without tail trimming."""
     values = frame.loc[frame[column].gt(0), ["property_type", column]]
     if len(values) < DISTRIBUTION_MINIMUM:
-        return empty_figure(DISTRIBUTION_EMPTY_MESSAGE, 330)
+        return empty_figure(distribution_empty_message(lang), 330, lang=lang)
     low, high = float(values[column].min()), float(values[column].max())
     if low == high:
         low, high = low * 0.9, high * 1.1
     edges = np.geomspace(low, high, DISTRIBUTION_BINS + 1)
     centres = np.sqrt(edges[:-1] * edges[1:])
     widths = np.diff(edges) * 0.92
-    bins = [[currency(a), currency(b)] for a, b in pairwise(edges)]
+    bins = [[currency(a, lang=lang), currency(b, lang=lang)] for a, b in pairwise(edges)]
     fig = go.Figure()
-    for property_type, label in TYPE_LABELS.items():
+    for property_type, label in type_labels(lang).items():
         subset = values.loc[values["property_type"].eq(property_type), column]
         if subset.empty:
             continue
@@ -49,7 +48,7 @@ def distribution_figure(frame: pd.DataFrame, column: str) -> go.Figure:
                 name=label,
                 legendgroup=property_type,
                 customdata=bins,
-                hovertemplate=DISTRIBUTION_HOVER,
+                hovertemplate=tr("overview.distribution.hover", lang),
             )
         )
         if len(subset) >= DISTRIBUTION_MINIMUM:
@@ -58,7 +57,7 @@ def distribution_figure(frame: pd.DataFrame, column: str) -> go.Figure:
                 legendgroup=property_type,
                 line={"color": colour, "dash": "dot", "width": 1.5},
             )
-    themed(fig, height=330)
+    themed(fig, height=330, lang=lang)
     fig.update_layout(barmode="overlay", bargap=0, margin={"l": 50, "r": 18, "t": 12})
     ticks = [
         multiplier * 10.0**exponent
@@ -71,10 +70,12 @@ def distribution_figure(frame: pd.DataFrame, column: str) -> go.Figure:
         ticks = [ticks[i] for i in indexes]
     fig.update_xaxes(
         type="log",
-        title_text=LOG_CURRENCY_AXIS_TITLE,
+        title_text=tr("overview.distribution.x_axis", lang),
         tickmode="array",
         tickvals=ticks,
-        ticktext=[compact_number(tick) for tick in ticks],
+        ticktext=[compact_number(tick, lang=lang) for tick in ticks],
     )
-    fig.update_yaxes(title_text=TRANSACTIONS_AXIS_TITLE, rangemode="tozero", tickformat=",.0f")
+    fig.update_yaxes(
+        title_text=tr("shared.transactions_axis", lang), rangemode="tozero", tickformat=",.0f"
+    )
     return fig

@@ -8,19 +8,15 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from bh_itbi.config import INDEX_BASE, PATTERN_ORDER, PATTERN_PERIODS
+from bh_itbi.config import INDEX_BASE, PATTERN_ORDER, PATTERN_PERIODS, Lang
 from bh_itbi.formatting import composition_number, number, quarter_label
 from bh_itbi.models import COMPOSITION_TERMS, PreparedModels
 from bh_itbi.text.models import (
-    HEDONIC_INDEX_TRACE_NAME,
-    HEDONIC_RAW_TRACE_NAME,
-    PATTERN_CENTRE_HOVER,
-    PATTERN_MEMBER_HOVER,
     hedonic_hover,
+    hedonic_index_trace_name,
 )
-from bh_itbi.text.shared import (
-    COMPOSITION_LABELS,
-)
+from bh_itbi.text.shared import composition_labels
+from bh_itbi.text.tables import tr
 from bh_itbi.theme import (
     AXIS,
     COMPOSITION_HUES,
@@ -112,12 +108,13 @@ def band_traces(
 
 
 def _composition_bands(
-    fig: go.Figure, table: pd.DataFrame, groups: Sequence[str]
+    fig: go.Figure, table: pd.DataFrame, groups: Sequence[str], lang: Lang = "pt"
 ) -> list[np.ndarray]:
     """Stack signed contributions around the adjusted index and group each component."""
     dates, adjusted, contributions = ribbon_grid(table, groups)
     stacks = [adjusted.copy(), adjusted.copy()]
     separators: list[go.Scatter] = []
+    labels = composition_labels(lang)
     for rank, group in enumerate(groups, start=2):
         hue = COMPOSITION_HUES[group]
         for stack, signed in zip(
@@ -136,7 +133,7 @@ def _composition_bands(
                 x=[None],
                 y=[None],
                 mode="markers",
-                name=COMPOSITION_LABELS[group],
+                name=labels[group],
                 legendgroup=group,
                 legendrank=rank,
                 marker={"symbol": "square", "size": 8, "color": hue},
@@ -147,7 +144,25 @@ def _composition_bands(
     return stacks
 
 
-def _hedonic_index_traces(fig: go.Figure, table: pd.DataFrame, groups: Sequence[str]) -> None:
+def _hedonic_customdata(
+    table: pd.DataFrame, groups: Sequence[str], lang: Lang
+) -> list[list[str]]:
+    return [
+        [
+            quarter_label(row["date"], lang=lang),
+            number(row["hedonic_index"], 1, lang=lang),
+            number(row["lower"], 1, lang=lang),
+            number(row["upper"], 1, lang=lang),
+            number(row["raw_geometric_mean"], 1, lang=lang),
+            *(composition_number(row[group], lang=lang) for group in groups),
+        ]
+        for row in table.to_dict("records")
+    ]
+
+
+def _hedonic_index_traces(
+    fig: go.Figure, table: pd.DataFrame, groups: Sequence[str], lang: Lang = "pt"
+) -> None:
     """Draw the base, confidence bounds, raw mean and adjusted index in paint order."""
     # Trace order keeps the reference above the fills and the estimate on top.
     fig.add_trace(
@@ -178,7 +193,7 @@ def _hedonic_index_traces(fig: go.Figure, table: pd.DataFrame, groups: Sequence[
             x=table["date"],
             y=table["raw_geometric_mean"],
             mode="lines",
-            name=HEDONIC_RAW_TRACE_NAME,
+            name=tr("models.hedonic.raw_trace", lang),
             legendrank=1,
             line={"color": INK, "width": 1.2, "dash": "dot"},
             hoverinfo="skip",
@@ -189,27 +204,19 @@ def _hedonic_index_traces(fig: go.Figure, table: pd.DataFrame, groups: Sequence[
             x=table["date"],
             y=table["hedonic_index"],
             mode="lines",
-            name=HEDONIC_INDEX_TRACE_NAME,
+            name=hedonic_index_trace_name(lang),
             legendgroup="hedonic_index",
             legendrank=0,
             line={"color": TEAL, "width": 2.4},
-            customdata=[
-                [
-                    quarter_label(row["date"]),
-                    number(row["hedonic_index"], 1),
-                    number(row["lower"], 1),
-                    number(row["upper"], 1),
-                    number(row["raw_geometric_mean"], 1),
-                    *(composition_number(row[group]) for group in groups),
-                ]
-                for row in table.to_dict("records")
-            ],
-            hovertemplate=hedonic_hover(groups),
+            customdata=_hedonic_customdata(table, groups, lang),
+            hovertemplate=hedonic_hover(groups, lang=lang),
         )
     )
 
 
-def _hedonic_layout(fig: go.Figure, table: pd.DataFrame, stacks: Sequence[np.ndarray]) -> None:
+def _hedonic_layout(
+    fig: go.Figure, table: pd.DataFrame, stacks: Sequence[np.ndarray], lang: Lang = "pt"
+) -> None:
     """Set the log-axis extent and ticks for the hedonic index and composition bands."""
     low = min(
         float(stacks[0].min()), float(np.log(table["lower"].min())), float(np.log(INDEX_BASE))
@@ -222,7 +229,7 @@ def _hedonic_layout(fig: go.Figure, table: pd.DataFrame, stacks: Sequence[np.nda
     floor, ceiling = np.exp([axis_min, axis_max])
     tick_step = 10 * max(1, int(np.ceil((ceiling - floor) / 70)))
     ticks = np.arange(np.ceil(floor / tick_step) * tick_step, ceiling, tick_step)
-    themed(fig, height=420)
+    themed(fig, height=420, lang=lang)
     fig.update_layout(
         margin={"l": 35},
         hovermode="x",
@@ -247,18 +254,20 @@ def _hedonic_layout(fig: go.Figure, table: pd.DataFrame, stacks: Sequence[np.nda
     )
 
 
-def hedonic_figure(table: pd.DataFrame) -> go.Figure:
+def hedonic_figure(table: pd.DataFrame, lang: Lang = "pt") -> go.Figure:
     """Display the adjusted index and the signed composition of the raw gap."""
     fig = go.Figure()
     final = table.iloc[-1]
     groups = sorted(COMPOSITION_TERMS, key=lambda group: abs(final[group]), reverse=True)
-    stacks = _composition_bands(fig, table, groups)
-    _hedonic_index_traces(fig, table, groups)
-    _hedonic_layout(fig, table, stacks)
+    stacks = _composition_bands(fig, table, groups, lang=lang)
+    _hedonic_index_traces(fig, table, groups, lang=lang)
+    _hedonic_layout(fig, table, stacks, lang=lang)
     return fig
 
 
-def _pattern_member_trace(name: str, rows: pd.DataFrame, colour: str) -> go.Scatter:
+def _pattern_member_trace(
+    name: str, rows: pd.DataFrame, colour: str, lang: Lang = "pt"
+) -> go.Scatter:
     """Encode a firm's membership in colour and a borderline member in grey dashes."""
     ordered = rows.sort_values("period")
     firm = bool(ordered["firm"].iat[0])
@@ -274,12 +283,12 @@ def _pattern_member_trace(name: str, rows: pd.DataFrame, colour: str) -> go.Scat
             "width": 0.9,
         },
         customdata=ordered["membership_share"],
-        hovertemplate=PATTERN_MEMBER_HOVER,
+        hovertemplate=tr("models.patterns.member_hover", lang),
     )
 
 
 def _pattern_panel_figure(
-    models: PreparedModels, pattern: str, bounds: tuple[float, float]
+    models: PreparedModels, pattern: str, bounds: tuple[float, float], lang: Lang = "pt"
 ) -> go.Figure:
     """Draw one pattern on the common index scale with its centre in the foreground."""
     colour = PATTERN_COLOURS[pattern]
@@ -289,7 +298,7 @@ def _pattern_panel_figure(
     centre = centre.loc[centre["pattern"].eq(pattern)].sort_values("period")
     fig = go.Figure()
     for name, group in members.groupby("neighbourhood", observed=True, sort=False):
-        fig.add_trace(_pattern_member_trace(str(name), group, colour))
+        fig.add_trace(_pattern_member_trace(str(name), group, colour, lang=lang))
     fig.add_trace(
         go.Scatter(
             x=centre["period"],
@@ -298,10 +307,10 @@ def _pattern_panel_figure(
             line={"color": colour, "width": 3},
             marker={"color": colour, "size": 6},
             customdata=centre[["p10", "p90"]].to_numpy(),
-            hovertemplate=PATTERN_CENTRE_HOVER,
+            hovertemplate=tr("models.patterns.centre_hover", lang),
         )
     )
-    themed(fig, height=PATTERN_FIGURE_HEIGHT)
+    themed(fig, height=PATTERN_FIGURE_HEIGHT, lang=lang)
     fig.update_layout(showlegend=False, margin={"l": 40, "r": 16, "t": 8, "b": 37})
     fig.update_xaxes(
         categoryorder="array",
@@ -326,8 +335,10 @@ def _pattern_panel_figure(
     return fig
 
 
-def pattern_figures(models: PreparedModels) -> dict[str, go.Figure]:
+def pattern_figures(models: PreparedModels, lang: Lang = "pt") -> dict[str, go.Figure]:
     """Build the three figures using one range across all members and centres."""
     values = pd.concat([models.pattern_members["index"], models.pattern_centres["index"]])
     bounds = padded_price_range(float(values.min()), float(values.max()), step=5)
-    return {name: _pattern_panel_figure(models, name, bounds) for name in PATTERN_ORDER}
+    return {
+        name: _pattern_panel_figure(models, name, bounds, lang=lang) for name in PATTERN_ORDER
+    }

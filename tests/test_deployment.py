@@ -250,7 +250,7 @@ def assert_real_models(app):
     result = post_callback(app, "hedonic-figure.figure", ["models"])
     hedonic_figure = result["hedonic-figure"]["figure"]
     assert hedonic_figure["layout"]["yaxis"]["type"] == "log"
-    assert hedonic_figure["data"][-1]["name"] == "Índice hedônico · IC 95%"
+    assert hedonic_figure["data"][-1]["name"] == "Índice hedônico (IC 95%)"
     figures = [result[f"pattern-figure-{name}"]["figure"] for name in PATTERN_ORDER]
     assert [len(figure["data"]) for figure in figures] == [36, 52, 18]
     assert all(not figure["layout"]["showlegend"] for figure in figures)
