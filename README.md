@@ -34,6 +34,14 @@ uv run python main.py
 
 Acesse [http://127.0.0.1:8050/](http://127.0.0.1:8050/) no navegador.
 
+## Exportar figuras para o site
+
+Depois de alterar uma figura, execute `uv run python -m bh_itbi.export` com os dados e modelos preparados, as dependências de desenvolvimento e o Chrome ou Chromium instalado. O comando usa o recorte padrão e a comparação de índices de `docs/robustness/index_trajectories.csv`. Para conferir o resultado em outra pasta, acrescente `--output pasta`.
+
+A pasta [`web/`](web/) contém as figuras em português e inglês e o [manifesto](web/figures.json) com a ordem, os títulos, as legendas, os textos alternativos e as dimensões em pixels. A exportação converte os SVGs em WebP sem perdas, com resolução dupla e [Liberation Sans](fonts/OFL.txt), para preservar a tipografia no site.
+
+O mapa usa dados da Prefeitura de Belo Horizonte e da Prodabel, publicados no [BHMap](https://dados.pbh.gov.br/dataset/portal-bhmap) sob a licença Creative Commons Atribuição. Os [limites simplificados](data/bh_neighbourhoods.json) vêm da camada [Bairro Popular](https://dados.pbh.gov.br/dataset/bairro-popular). O [segundo arquivo](data/bh_landmarks.json) reúne as vias principais (`LOGRADOURO_DESTAQUE`), o contorno da Lagoa da Pampulha (`LAGOA_PAMPULHA`, `ID_RPSA` 18) e os nomes e pontos de referência de bairros selecionados (`BAIRRO_POPULAR`). As coordenadas estão em EPSG:4326. A exportação projeta as camadas em Web Mercator sem consultar serviços de mapas.
+
 ## Auditoria de robustez
 
 A pasta [`docs/robustness`](docs/robustness/report.md) reúne uma auditoria reprodutível dos resultados analíticos (relatório em inglês): a reprodução do índice hedônico publicado, um protocolo de sensibilidade fixado antes da execução, estimadores robustos com inferência agrupada por bairro, a estabilidade dos padrões de trajetória e diagnósticos descritivos. A auditoria mostra quanto as estimativas dependem das escolhas de população e de estimador.
