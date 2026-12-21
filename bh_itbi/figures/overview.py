@@ -225,7 +225,7 @@ def _map_hover_data(points: pd.DataFrame, lang: Lang = "pt") -> list[list[str]]:
     ]
 
 
-def _map_colourbar_ticks(
+def map_colourbar_ticks(
     lower: float, upper: float, lang: Lang = "pt"
 ) -> tuple[list[float], list[str]]:
     """Place open-ended labels around round interior colour-bar ticks."""
@@ -250,7 +250,7 @@ def map_figure(
     if points.empty:
         return empty_figure(tr("overview.map.empty", lang), 540, lang=lang)
     points = points.sort_values("built_area_m2", ascending=False, kind="stable")
-    tickvals, ticktext = _map_colourbar_ticks(
+    tickvals, ticktext = map_colourbar_ticks(
         scales["price_lower"], scales["price_upper"], lang=lang
     )
     fig = go.Figure(
