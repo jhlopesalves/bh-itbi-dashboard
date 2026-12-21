@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "name": {
+    "pt": "Painel do Mercado Residencial de Belo Horizonte",
+    "en": "Painel do Mercado Residencial de Belo Horizonte"
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "label": {
+        "pt": "Panorama",
+        "en": "Overview"
+      },
+      "figures": [
+        {
+          "stem": "map",
+          "label": {
+            "pt": "Mapa",
+            "en": "Map"
+          },
+          "title": {
+            "pt": "Distribuição espacial do valor declarado",
+            "en": "Spatial distribution of declared values"
+          },
+          "caption": {
+            "pt": "Cor: valor declarado real por m² (IPCA), em escala fixa para todo o período. Área do marcador: área construída, em escala fixa.",
+            "en": "Colour: real declared value per m² (IPCA), on a fixed scale across the whole period. Marker area: built area, on a fixed scale."
+          },
+          "alt": {
+            "pt": "Mapa de Belo Horizonte, sobre o contorno dos bairros, com 8.000 centroides de face de quadra dimensionados pela área construída e coloridos pelo valor declarado real por m² na escala Viridis, de R$ 850/m² ou menos a R$ 9.325/m² ou mais.",
+            "en": "Map of Belo Horizonte, drawn over neighbourhood outlines, with 8,000 block-face centroids sized by built area and coloured by real declared value per m² on the Viridis scale, from R$ 850/m² or less to R$ 9,325/m² or more."
+          },
+          "files": {
+            "pt": "map_pt.webp",
+            "en": "map_en.webp"
+          },
+          "width": 1520,
+          "height": 1080
+        },
+        {
+          "stem": "distribution",
+          "label": {
+            "pt": "Distribuição",
+            "en": "Distribution"
+          },
+          "title": {
+            "pt": "Distribuição dos valores",
+            "en": "Distribution of declared values"
+          },
+          "caption": {
+            "pt": "Todas as observações válidas, sem truncamento das caudas.",
+            "en": "All valid observations, without tail trimming."
+          },
+          "alt": {
+            "pt": "Histograma sobreposto, em escala logarítmica, do valor declarado real por m² de 2016 a 2025: apartamentos (182.525 registros, mediana de R$ 4.605/m²) e casas (22.911 registros, mediana de R$ 3.765/m²). Linhas verticais pontilhadas marcam as medianas. Todas as observações válidas são mantidas, sem corte nas caudas.",
+            "en": "Overlaid histogram, on a logarithmic scale, of real declared value per m² from 2016 to 2025: apartments (182,525 records, median R$ 4,605/m²) and houses (22,911 records, median R$ 3,765/m²). Dotted vertical lines mark the medians. Every valid observation is kept, without tail trimming."
+          },
+          "files": {
+            "pt": "distribution_pt.webp",
+            "en": "distribution_en.webp"
+          },
+          "width": 1520,
+          "height": 660
+        },
+        {
+          "stem": "monthly_trend",
+          "label": {
+            "pt": "Tendência mensal",
+            "en": "Monthly trend"
+          },
+          "title": {
+            "pt": "Evolução mensal do valor real",
+            "en": "Monthly trend in real values"
+          },
+          "caption": {
+            "pt": "Mediana e intervalo interquartil (P25–P75), corrigidos pelo IPCA. Mínimo de 30 transações por mês e tipo.",
+            "en": "Median and interquartile range (P25–P75), adjusted for inflation (IPCA). At least 30 transactions per month and type."
+          },
+          "alt": {
+            "pt": "Séries mensais de 2016 a 2025 da mediana e da faixa interquartil (P25–P75) do valor declarado real por m². Apartamentos: mediana entre R$ 4.212/m² e R$ 5.084/m², com R$ 4.851/m² em dez/2025; casas: mediana entre R$ 3.145/m² e R$ 4.447/m², com R$ 3.585/m² em dez/2025.",
+            "en": "Monthly series from 2016 to 2025 of the median and interquartile range (P25–P75) of real declared value per m². Apartments: median between R$ 4,212/m² and R$ 5,084/m², with R$ 4,851/m² in Dec 2025; houses: median between R$ 3,145/m² and R$ 4,447/m², with R$ 3,585/m² in Dec 2025."
+          },
+          "files": {
+            "pt": "monthly_trend_pt.webp",
+            "en": "monthly_trend_en.webp"
+          },
+          "width": 1520,
+          "height": 720
+        },
+        {
+          "stem": "neighbourhoods",
+          "label": {
+            "pt": "Bairros",
+            "en": "Neighbourhoods"
+          },
+          "title": {
+            "pt": "Comparação entre bairros",
+            "en": "Neighbourhood comparison"
+          },
+          "caption": {
+            "pt": "Distribuição do preço por m² em cada bairro. Faixa escura: P25–P75; linha clara: mediana. Escala de densidade comum a todos os bairros.",
+            "en": "Distribution of price per m² in each neighbourhood. Dark band: P25–P75; light line: median. The same density scale for every neighbourhood."
+          },
+          "alt": {
+            "pt": "Curvas de densidade, em escala logarítmica, do valor declarado real por m² (2016–2025) em 5 bairros de referência, ordenados pela mediana e comparados à mediana da cidade, R$ 4.544/m²: Savassi (R$ 7.244/m²), Lourdes (R$ 6.877/m²), Castelo (R$ 4.736/m²), Buritis (R$ 4.507/m²) e Centro (R$ 4.190/m²). Cada curva marca a faixa P25–P75 e a mediana.",
+            "en": "Density curves, on a logarithmic scale, of real declared value per m² (2016–2025) for 5 reference neighbourhoods, ordered by median and compared with the city median of R$ 4,544/m²: Savassi (R$ 7,244/m²), Lourdes (R$ 6,877/m²), Castelo (R$ 4,736/m²), Buritis (R$ 4,507/m²) and Centro (R$ 4,190/m²). Each curve marks its P25–P75 band and median."
+          },
+          "files": {
+            "pt": "neighbourhoods_pt.webp",
+            "en": "neighbourhoods_en.webp"
+          },
+          "width": 1520,
+          "height": 740
+        },
+        {
+          "stem": "trajectories",
+          "label": {
+            "pt": "Trajetórias",
+            "en": "Trajectories"
+          },
+          "title": {
+            "pt": "Trajetórias trimestrais por bairro",
+            "en": "Quarterly trajectories by neighbourhood"
+          },
+          "caption": {
+            "pt": "Medianas reais por trimestre, com referência municipal. Mínimo de 15 transações por bairro e trimestre; 30 para a referência de BH.",
+            "en": "Quarterly medians of real values, with the city-wide reference. At least 15 transactions per neighbourhood and quarter; 30 for the BH reference."
+          },
+          "alt": {
+            "pt": "Séries trimestrais de 2016 a 2025 da mediana do valor declarado real por m² em Savassi, Lourdes, Buritis, Castelo e Centro, comparadas à linha tracejada de Belo Horizonte. Faixa das medianas trimestrais: Savassi, de R$ 6.328/m² a R$ 8.544/m²; Lourdes, de R$ 5.909/m² a R$ 7.994/m²; Buritis, de R$ 4.093/m² a R$ 5.204/m²; Castelo, de R$ 4.330/m² a R$ 5.514/m²; Centro, de R$ 3.456/m² a R$ 5.698/m²; Belo Horizonte, de R$ 4.255/m² a R$ 4.951/m².",
+            "en": "Quarterly series from 2016 to 2025 of median real declared value per m² in Savassi, Lourdes, Buritis, Castelo and Centro, against the dashed Belo Horizonte reference line. Range of the quarterly medians: Savassi, from R$ 6,328/m² to R$ 8,544/m²; Lourdes, from R$ 5,909/m² to R$ 7,994/m²; Buritis, from R$ 4,093/m² to R$ 5,204/m²; Castelo, from R$ 4,330/m² to R$ 5,514/m²; Centro, from R$ 3,456/m² to R$ 5,698/m²; Belo Horizonte, from R$ 4,255/m² to R$ 4,951/m²."
+          },
+          "files": {
+            "pt": "trajectories_pt.webp",
+            "en": "trajectories_en.webp"
+          },
+          "width": 1520,
+          "height": 740
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "label": {
+        "pt": "Modelos",
+        "en": "Models"
+      },
+      "figures": [
+        {
+          "stem": "hedonic_index",
+          "label": {
+            "pt": "Índice hedônico",
+            "en": "Hedonic index"
+          },
+          "title": {
+            "pt": "Preço ajustado, média bruta e o que separa as duas",
+            "en": "Adjusted price, raw mean and what separates them"
+          },
+          "caption": {
+            "pt": "Apartamentos e casas, escala log (1º tri. 2016 = 100). Faixas: contribuição de cada característica observada para a diferença entre a média bruta e o índice (log × 100).",
+            "en": "Apartments and houses, log scale (Q1 2016 = 100). Bands: contribution of each observed characteristic to the gap between the raw mean and the index (log × 100)."
+          },
+          "alt": {
+            "pt": "Gráfico de linhas, em escala logarítmica, de 2016 a 2025 (1º tri. 2016 = 100), que compara o índice hedônico de apartamentos e casas, com o intervalo de 95%, à média geométrica bruta, pontilhada. O índice chega ao mínimo de 88,3 em 3º tri. 2016 e termina em 110,0 em 4º tri. 2025, contra 103,1 da média bruta. As faixas coloridas decompõem a diferença entre a média bruta e o índice. Maior contribuição no último trimestre, faixa de idade: −7,2 em log × 100.",
+            "en": "Line chart, on a logarithmic scale, from 2016 to 2025 (Q1 2016 = 100), comparing the hedonic price index for apartments and houses, with its 95% interval, against the dotted raw geometric mean. The index reaches a minimum of 88.3 in Q3 2016 and ends at 110.0 in Q4 2025, against 103.1 for the raw mean. The coloured bands break down the gap between the raw mean and the index. Largest contribution in the last quarter, age band: −7.2 in log × 100."
+          },
+          "files": {
+            "pt": "hedonic_index_pt.webp",
+            "en": "hedonic_index_en.webp"
+          },
+          "width": 1520,
+          "height": 840
+        },
+        {
+          "stem": "robustness",
+          "label": {
+            "pt": "Robustez",
+            "en": "Robustness"
+          },
+          "title": {
+            "pt": "O índice de preços sob quatro especificações",
+            "en": "The price index under four specifications"
+          },
+          "caption": {
+            "pt": "Índice trimestral sob quatro especificações (1º tri. 2016 = 100). A faixa sombreada é o intervalo de 95% do índice publicado.",
+            "en": "Quarterly index under four specifications (Q1 2016 = 100). The shaded band is the 95% interval of the published index."
+          },
+          "alt": {
+            "pt": "Gráfico de linhas de 2016 a 2025, com 1º tri. 2016 igual a 100. No último trimestre (4º tri. 2025): Publicado, 110,0; Piso R$ 1.000/m², 106,6; Huber, 105,4; Declarado/base ≥ 0,50, 100,7. A faixa sombreada é o intervalo de 95% do índice publicado, e a última série é tracejada.",
+            "en": "Line chart from 2016 to 2025, with Q1 2016 at 100. In the last quarter (Q4 2025): Published, 110.0; Floor R$ 1,000/m², 106.6; Huber, 105.4; Declared/base ≥ 0.50, 100.7. The shaded band is the 95% interval of the published index, and the last series is dashed."
+          },
+          "files": {
+            "pt": "robustness_pt.webp",
+            "en": "robustness_en.webp"
+          },
+          "width": 1520,
+          "height": 720
+        },
+        {
+          "stem": "trajectory_patterns",
+          "label": {
+            "pt": "Padrões de trajetória",
+            "en": "Trajectory patterns"
+          },
+          "title": {
+            "pt": "Padrões de trajetória por bairro",
+            "en": "Trajectory patterns by neighbourhood"
+          },
+          "caption": {
+            "pt": "Apartamentos, valor real por m² ajustado por área e idade do imóvel, medianas por biênio. 103 bairros com ao menos 60 registros em cada biênio (100 = média do próprio bairro em 2016–2025).",
+            "en": "Apartments, real value per m² adjusted for area and building age, two-year medians. 103 neighbourhoods with at least 60 records in each two-year period (100 = each neighbourhood's own 2016–2025 mean)."
+          },
+          "alt": {
+            "pt": "Três painéis com trajetórias de apartamentos por bairro, com medianas por biênio de 2016–2017 a 2024–2025 e cada bairro centrado na própria média de 2016–2025, igual a 100. Queda e estabilização, 35 bairros: o centro do padrão vai de 108,5 em 2016–2017 a 99,9 em 2024–2025, com mínimo de 93,9 e máximo de 108,5. Estáveis, 51 bairros: o centro do padrão vai de 99,8 em 2016–2017 a 103,9 em 2024–2025, com mínimo de 97,9 e máximo de 103,9. Alta recente, 17 bairros: o centro do padrão vai de 97,8 em 2016–2017 a 115,2 em 2024–2025, com mínimo de 94,3 e máximo de 115,2. Bairros firmes aparecem em linhas finas, e os de fronteira, em tracejado cinza.",
+            "en": "Three panels of apartment trajectories by neighbourhood, with two-year medians from 2016–2017 to 2024–2025 and each neighbourhood centred on its own 2016–2025 mean of 100. Decline and stabilisation, 35 neighbourhoods: the pattern centre goes from 108.5 in 2016–2017 to 99.9 in 2024–2025, with a minimum of 93.9 and a maximum of 108.5. Stable, 51 neighbourhoods: the pattern centre goes from 99.8 in 2016–2017 to 103.9 in 2024–2025, with a minimum of 97.9 and a maximum of 103.9. Recent rise, 17 neighbourhoods: the pattern centre goes from 97.8 in 2016–2017 to 115.2 in 2024–2025, with a minimum of 94.3 and a maximum of 115.2. Firm neighbourhoods are thin lines; borderline ones are dashed grey."
+          },
+          "files": {
+            "pt": "trajectory_patterns_pt.webp",
+            "en": "trajectory_patterns_en.webp"
+          },
+          "width": 2256,
+          "height": 784
+        }
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "label": {
+        "pt": "Diagnósticos",
+        "en": "Diagnostics"
+      },
+      "figures": [
+        {
+          "stem": "tax_base",
+          "label": {
+            "pt": "Base de cálculo",
+            "en": "Tax base"
+          },
+          "title": {
+            "pt": "Valor declarado frente à base de cálculo",
+            "en": "Declared value against the tax base"
+          },
+          "caption": {
+            "pt": "Parcela trimestral de transações com valor declarado inferior à base de cálculo do ITBI. Base positiva; mínimo de 100 por trimestre e tipo.",
+            "en": "Quarterly share of transactions with a declared value below the ITBI tax base. Positive tax bases only; at least 100 transactions per quarter and type."
+          },
+          "alt": {
+            "pt": "Séries trimestrais de 2016 a 2025 da parcela de transações com valor declarado abaixo da base de cálculo do ITBI, para apartamentos e casas, com linhas verticais para Tema 1113 (STJ), Lei 11.530 e Decreto 18.735. Apartamentos: entre 14% e 75%, com 44% em 4º tri. 2025; casas: entre 25% e 73%, com 55% em 4º tri. 2025.",
+            "en": "Quarterly series from 2016 to 2025 of the share of transactions declared below the ITBI tax base, for apartments and houses, with vertical lines for Tema 1113 (STJ), Lei 11.530 and Decreto 18.735. Apartments: between 14% and 75%, with 44% in Q4 2025; houses: between 25% and 73%, with 55% in Q4 2025."
+          },
+          "files": {
+            "pt": "tax_base_pt.webp",
+            "en": "tax_base_en.webp"
+          },
+          "width": 1520,
+          "height": 720
+        },
+        {
+          "stem": "round_values",
+          "label": {
+            "pt": "Valores redondos",
+            "en": "Round values"
+          },
+          "title": {
+            "pt": "Concentração em valores redondos",
+            "en": "Concentration at round values"
+          },
+          "caption": {
+            "pt": "2023–2025, R$ 50 mil a R$ 1 milhão, faixas centradas a cada R$ 5 mil.",
+            "en": "2023–2025, R$ 50,000 to R$ 1 million, bins centred every R$ 5,000."
+          },
+          "alt": {
+            "pt": "Histograma de 58.054 valores declarados nominais entre R$ 50 mil e R$ 1 milhão em 2023–2025, em faixas de R$ 5 mil. As barras escuras, centradas em múltiplos de R$ 50 mil, reúnem 25,3% dos registros da janela e têm, em média, 2,9 vezes o número de transações das demais faixas.",
+            "en": "Histogram of 58,054 nominal declared values between R$ 50,000 and R$ 1 million in 2023–2025, in bins of R$ 5,000. The dark bars, centred on multiples of R$ 50,000, account for 25.3% of the records in the window and average 2.9 times the number of transactions of the other bins."
+          },
+          "files": {
+            "pt": "round_values_pt.webp",
+            "en": "round_values_en.webp"
+          },
+          "width": 1520,
+          "height": 720
+        },
+        {
+          "stem": "building_age",
+          "label": {
+            "pt": "Idade",
+            "en": "Building age"
+          },
+          "title": {
+            "pt": "Valor real por idade da construção",
+            "en": "Real value by building age"
+          },
+          "caption": {
+            "pt": "Apartamentos, 2023–2025, diferença em relação a imóveis com 26 anos ou mais. Teal: diferença ajustada por bairro, área e trimestre. Segmentos: quanto a composição acrescenta até a diferença observada.",
+            "en": "Apartments, 2023–2025, difference relative to buildings 26 years or older. Teal: difference adjusted for neighbourhood, area and quarter. Segments: how much composition adds to reach the observed difference."
+          },
+          "alt": {
+            "pt": "Gráfico de barras horizontais das diferenças de valor real por m² de apartamentos (2023–2025) frente a imóveis com 26 anos ou mais, observadas e ajustadas por bairro, área e trimestre: Até 2 anos / na planta, observada +51% e ajustada +59%; 3 a 10 anos, observada +25% e ajustada +40%; 11 a 25 anos, observada +10% e ajustada +21%.",
+            "en": "Horizontal bar chart of real-value differences per m² for apartments (2023–2025) relative to buildings 26 years or older, observed and adjusted for neighbourhood, area and quarter: Up to 2 years or off-plan, observed +51% and adjusted +59%; 3 to 10 years, observed +25% and adjusted +40%; 11 to 25 years, observed +10% and adjusted +21%."
+          },
+          "files": {
+            "pt": "building_age_pt.webp",
+            "en": "building_age_en.webp"
+          },
+          "width": 1520,
+          "height": 588
+        },
+        {
+          "stem": "distance",
+          "label": {
+            "pt": "Distância",
+            "en": "Distance"
+          },
+          "title": {
+            "pt": "Valor real por distância à Praça Sete",
+            "en": "Real value by distance from Praça Sete"
+          },
+          "caption": {
+            "pt": "Apartamentos, valores reais, faixas de 1 km, até 14 km. Mínimo de 50 por faixa e período.",
+            "en": "Apartments, real values, 1 km bands up to 14 km. At least 50 apartments per band and period."
+          },
+          "alt": {
+            "pt": "Gráfico de linhas da mediana do valor declarado real por m² de apartamentos em faixas de 1 km de distância em linha reta da Praça Sete, até 14 km, para 2016–2018, 2019–2021 e 2022–2025. Pico da mediana: 2016–2018, R$ 6.237/m² na faixa de 1 a 2 km; 2019–2021, R$ 6.041/m² na faixa de 1 a 2 km; 2022–2025, R$ 5.922/m² na faixa de 1 a 2 km.",
+            "en": "Line chart of median real declared value per m² for apartments across 1 km bands of straight-line distance from Praça Sete, up to 14 km, for 2016–2018, 2019–2021 and 2022–2025. Peak of the median: 2016–2018, R$ 6,237/m² in the 1 to 2 km band; 2019–2021, R$ 6,041/m² in the 1 to 2 km band; 2022–2025, R$ 5,922/m² in the 1 to 2 km band."
+          },
+          "files": {
+            "pt": "distance_pt.webp",
+            "en": "distance_en.webp"
+          },
+          "width": 1520,
+          "height": 720
+        }
+      ]
+    }
+  ]
+}
