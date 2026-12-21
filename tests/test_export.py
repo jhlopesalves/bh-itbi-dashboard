@@ -24,8 +24,8 @@ from bh_itbi.formatting import number
 from bh_itbi.overview import map_points, map_reference_scales
 
 WEB = ROOT / "web"
-FIGURE_KEYS = ["stem", "label", "title", "caption", "alt", "files", "width", "height"]
-TEXT_FIELDS = ("label", "title", "caption", "alt")
+FIGURE_KEYS = ["stem", "label", "title", "caption", "alt", "source", "files", "width", "height"]
+TEXT_FIELDS = ("label", "title", "caption", "alt", "source")
 SPECS = ("baseline", "price_floor_1000", "huber_year", "ratio_floor_050")
 PLACEHOLDER = re.compile(r"[{}]")
 UNSPACED_CURRENCY = re.compile(r"R\$\d")
@@ -86,7 +86,16 @@ def check_schema(manifest: dict) -> None:
             assert list(figure) == FIGURE_KEYS
             for field in TEXT_FIELDS:
                 assert list(figure[field]) == list(LANGS)
-                assert all(isinstance(value, str) for value in figure[field].values())
+                assert all(
+                    isinstance(value, str) and value.strip() for value in figure[field].values()
+                )
+            for source in figure["source"].values():
+                assert "Prefeitura de Belo Horizonte" in source
+                assert "pracadata/brazil-itbi" in source
+                is_map = figure["stem"] == "map"
+                assert ("BHMap" in source) == is_map
+                assert ("Prodabel" in source) == is_map
+                assert source.count("CC BY 4.0") == (2 if is_map else 1)
             assert figure["files"] == {lang: f"{figure['stem']}_{lang}.webp" for lang in LANGS}
             for dimension in ("width", "height"):
                 assert type(figure[dimension]) is int and figure[dimension] > 0

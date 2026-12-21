@@ -10,6 +10,14 @@ _OUTER = (
 EN_STRINGS: dict[str, str] = {
     # Manifest and section/figure navigation labels
     "manifest.name": "Painel do Mercado Residencial de Belo Horizonte",
+    "source.itbi": (
+        "The data come from the official ITBI records of the Prefeitura de Belo Horizonte "
+        "(CC BY 4.0), processed and made available in the {dataset} dataset on Hugging Face."
+    ),
+    "source.basemap": (
+        "The basemap uses layers from the Prefeitura de Belo Horizonte and Prodabel, "
+        "published on BHMap (CC BY 4.0)."
+    ),
     "section.overview": "Overview",
     "section.models": "Models",
     "section.diagnostics": "Diagnostics",

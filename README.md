@@ -38,7 +38,7 @@ Acesse [http://127.0.0.1:8050/](http://127.0.0.1:8050/) no navegador.
 
 Depois de alterar uma figura, execute `uv run python -m bh_itbi.export` com os dados e modelos preparados, as dependências de desenvolvimento e o Chrome ou Chromium instalado. O comando usa o recorte padrão e a comparação de índices de `docs/robustness/index_trajectories.csv`. Para conferir o resultado em outra pasta, acrescente `--output pasta`.
 
-A pasta [`web/`](web/) contém as figuras em português e inglês e o [manifesto](web/figures.json) com a ordem, os títulos, as legendas, os textos alternativos e as dimensões em pixels. A exportação converte os SVGs em WebP sem perdas, com resolução dupla e [Liberation Sans](fonts/OFL.txt), para preservar a tipografia no site.
+A pasta [`web/`](web/) contém as figuras em português e inglês e o [manifesto](web/figures.json) com a ordem, os títulos, as legendas, os textos alternativos, as fontes (`source`) e as dimensões em pixels. A exportação converte os SVGs em WebP sem perdas, com resolução dupla e [Liberation Sans](fonts/OFL.txt), para preservar a tipografia no site.
 
 O mapa usa dados da Prefeitura de Belo Horizonte e da Prodabel, publicados no [BHMap](https://dados.pbh.gov.br/dataset/portal-bhmap) sob a licença Creative Commons Atribuição. Os [limites simplificados](data/bh_neighbourhoods.json) vêm da camada [Bairro Popular](https://dados.pbh.gov.br/dataset/bairro-popular). O [segundo arquivo](data/bh_landmarks.json) reúne as vias principais (`LOGRADOURO_DESTAQUE`), o contorno da Lagoa da Pampulha (`LAGOA_PAMPULHA`, `ID_RPSA` 18) e os nomes e pontos de referência de bairros selecionados (`BAIRRO_POPULAR`). As coordenadas estão em EPSG:4326. A exportação projeta as camadas em Web Mercator sem consultar serviços de mapas.
 

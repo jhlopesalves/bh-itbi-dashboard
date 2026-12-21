@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 
-from bh_itbi.config import LANGS, Lang
+from bh_itbi.config import LANGS, REPO_ID, Lang
 from bh_itbi.export import alt_text
 from bh_itbi.export.state import ExportState
 from bh_itbi.text.diagnostics import (
@@ -127,6 +127,14 @@ def localised(build: Callable[[Lang], str]) -> dict[str, str]:
     return {lang: build(lang) for lang in LANGS}
 
 
+def figure_source(stem: str, lang: Lang) -> str:
+    """Credit the transaction records everywhere and the basemap only on the map."""
+    source = tr("source.itbi", lang).format(dataset=REPO_ID)
+    if stem == "map":
+        source += " " + tr("source.basemap", lang)
+    return source
+
+
 def figure_entry(
     stem: str,
     size: tuple[int, int],
@@ -139,6 +147,7 @@ def figure_entry(
         "title": localised(lambda lang: tr(TITLE_KEYS[stem], lang)),
         "caption": {lang: texts[lang]["caption"][stem] for lang in LANGS},
         "alt": {lang: texts[lang]["alt"][stem] for lang in LANGS},
+        "source": localised(lambda lang: figure_source(stem, lang)),
         "files": {lang: f"{stem}_{lang}.webp" for lang in LANGS},
         "width": size[0],
         "height": size[1],

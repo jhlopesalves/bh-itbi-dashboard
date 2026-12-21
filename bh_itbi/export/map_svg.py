@@ -22,12 +22,12 @@ from bh_itbi.theme import INK, MUTED
 
 BASEMAP_PATH = ROOT / "data" / "bh_neighbourhoods.json"
 LANDMARKS_PATH = ROOT / "data" / "bh_landmarks.json"
-MAP_WIDTH, MAP_HEIGHT = 760, 540
+MAP_WIDTH, MAP_HEIGHT = 460, 540
 MAP_MARGIN = 14
 COLOURBAR_WIDTH = 8
 COLOURBAR_SHARE = 0.82
 COLOURBAR_GAP = 30
-COLOURBAR_LABEL_ROOM = 64
+COLOURBAR_LABEL_ROOM = 46
 BOTTOM_TICK_SHIFT = 8  # Same nudge as assets/dashboard.css, so the lowest tick stays clear.
 MIN_RADIUS = 1.85
 AREA_SIZEREF_DIVISOR = 8**2

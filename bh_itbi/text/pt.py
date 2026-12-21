@@ -10,6 +10,15 @@ _OUTER = (
 PT_STRINGS: dict[str, str] = {
     # Manifest and section/figure navigation labels
     "manifest.name": "Painel do Mercado Residencial de Belo Horizonte",
+    "source.itbi": (
+        "Os dados são provenientes dos registros oficiais de ITBI da Prefeitura de Belo "
+        "Horizonte (CC BY 4.0), tratados e disponibilizados no conjunto de dados {dataset}, "
+        "no Hugging Face."
+    ),
+    "source.basemap": (
+        "O mapa base usa camadas da Prefeitura de Belo Horizonte e da Prodabel, "
+        "publicadas no BHMap (CC BY 4.0)."
+    ),
     "section.overview": "Panorama",
     "section.models": "Modelos",
     "section.diagnostics": "Diagnósticos",
