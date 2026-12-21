@@ -1,7 +1,10 @@
 """Analytical constants, thresholds, temporal windows and pinned data provenance."""
 
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict
+
+type Lang = Literal["pt", "en"]
+LANGS: tuple[Lang, ...] = ("pt", "en")
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://bh-itbi-dashboard.onrender.com"
@@ -14,6 +17,7 @@ SOURCE_SHA256 = "386a922d539e78538cd31dd21f7f3ed32db7505ecc70d16a683f69aadf7dbe8
 SOURCE_URL = f"https://huggingface.co/datasets/{REPO_ID}"
 SOURCE_BLOB_URL = f"{SOURCE_URL}/blob/{REVISION}"
 IPCA_BASE = "setembro de 2026"  # DATA_DICTIONARY.md at the pinned revision.
+IPCA_BASE_BY_LANG: dict[Lang, str] = {"pt": IPCA_BASE, "en": "September 2026"}
 
 CACHE_VERSION = "v3"
 CACHE_DIR = ROOT / "data" / "cache" / f"{CACHE_VERSION}-{REVISION[:12]}"

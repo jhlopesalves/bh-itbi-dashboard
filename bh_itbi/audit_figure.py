@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 from bh_itbi.config import INDEX_BASE, Lang
-from bh_itbi.formatting import number
+from bh_itbi.formatting import currency, number
+from bh_itbi.sensitivity import PROTOCOL
 from bh_itbi.text.tables import tr
 
 WIDTH, HEIGHT = 760, 360
@@ -29,15 +30,26 @@ class IndexSeries:
 
 def comparison_series(lang: Lang = "pt") -> tuple[IndexSeries, ...]:
     """Return the four robustness comparison series with localised labels."""
+    specs = {spec.spec_id: spec for spec in PROTOCOL.specifications}
+    price = specs["price_floor_1000"].price_min
+    ratio = specs["ratio_floor_050"].ratio_min
+    if price is None or ratio is None:
+        raise ValueError("The comparison requires both protocol floors.")
     return (
         IndexSeries("baseline", tr("models.robustness.baseline", lang), "#1d6f73"),
         IndexSeries(
-            "price_floor_1000", tr("models.robustness.price_floor_1000", lang), "#b0612c"
+            "price_floor_1000",
+            tr("models.robustness.price_floor_1000", lang).format(
+                price=currency(price, lang=lang)
+            ),
+            "#b0612c",
         ),
         IndexSeries("huber_year", tr("models.robustness.huber_year", lang), "#5b4b8a"),
         IndexSeries(
             "ratio_floor_050",
-            tr("models.robustness.ratio_floor_050", lang),
+            tr("models.robustness.ratio_floor_050", lang).format(
+                ratio=number(ratio, 2, lang=lang)
+            ),
             "#7a7a7a",
             "5 4",
         ),

@@ -1,5 +1,12 @@
 """English string table for figures, labels and manifest metadata."""
 
+from bh_itbi.config import COMPARISON_PROBABILITIES, QUARTILE_PROBABILITIES
+
+_IQR = f"P{round(100 * QUARTILE_PROBABILITIES[0])}–P{round(100 * QUARTILE_PROBABILITIES[-1])}"
+_OUTER = (
+    f"P{round(100 * COMPARISON_PROBABILITIES[0])}–P{round(100 * COMPARISON_PROBABILITIES[-1])}"
+)
+
 EN_STRINGS: dict[str, str] = {
     # Manifest and section/figure navigation labels
     "manifest.name": "Painel do Mercado Residencial de Belo Horizonte",
@@ -33,10 +40,10 @@ EN_STRINGS: dict[str, str] = {
     "shared.composition.age_band": "Age band",
     "shared.composition.property_type": "Type",
     "shared.composition.quarter": "Quarter",
-    "shared.age.new": "Up to 2 years or off-plan",
-    "shared.age.3_10": "3 to 10 years",
-    "shared.age.11_25": "11 to 25 years",
-    "shared.age.26_plus": "26 years or older",
+    "shared.age.new": "Up to {high} years or off-plan",
+    "shared.age.3_10": "{low} to {high} years",
+    "shared.age.11_25": "{low} to {high} years",
+    "shared.age.26_plus": "{low} years or older",
     "shared.loading": "Loading data…",
     # Overview: map
     "overview.map.title": "Spatial distribution of declared values",
@@ -72,13 +79,13 @@ EN_STRINGS: dict[str, str] = {
     # Overview: monthly trend
     "overview.trend.title": "Monthly trend in real values",
     "overview.trend.subtitle": (
-        "Median and interquartile range (P25–P75), adjusted for inflation (IPCA). "
+        "Median and interquartile range (" + _IQR + "), adjusted for inflation (IPCA). "
         "At least {minimum} transactions per month and type."
     ),
     "overview.trend.reference_name": "BH ({label})",
     "overview.trend.hover": (
         "<b>%{customdata[0]}</b><br>Median: R$ %{y:,.0f}/m²"
-        "<br>P25–P75: %{customdata[2]} to %{customdata[3]}"
+        "<br>" + _IQR + ": %{customdata[2]} to %{customdata[3]}"
         "<br>Transactions: %{customdata[1]}<extra>%{fullData.name}</extra>"
     ),
     "overview.trend.reference_hover": (
@@ -92,11 +99,11 @@ EN_STRINGS: dict[str, str] = {
     # Overview: neighbourhood comparison
     "overview.comparison.title": "Neighbourhood comparison",
     "overview.comparison.subtitle": (
-        "Distribution of price per m² in each neighbourhood. Dark band: P25–P75; "
+        "Distribution of price per m² in each neighbourhood. Dark band: " + _IQR + "; "
         "light line: median. The same density scale for every neighbourhood."
     ),
     "overview.comparison.interval_subtitle": (
-        "Dot: median. Dark band: P25–P75. Light band: P10–P90."
+        "Dot: median. Dark band: " + _IQR + ". Light band: " + _OUTER + "."
     ),
     "overview.comparison.x_axis": "R$/m², real values (IPCA {ipca_base}), log scale",
     "overview.comparison.city_median_label": "city median",
@@ -128,7 +135,7 @@ EN_STRINGS: dict[str, str] = {
     "models.hedonic.subtitle": (
         "Apartments and houses, log scale ({base_quarter} = {base_index}). Bands: "
         "contribution of each observed characteristic to the gap between "
-        "the raw mean and the index (log × 100)."
+        "the raw mean and the index (log × {scale})."
     ),
     "models.hedonic.index_label": "Hedonic index",
     "models.hedonic.ci_label": "{percent}% CI",
@@ -143,12 +150,12 @@ EN_STRINGS: dict[str, str] = {
     "models.robustness.title": "The price index under four specifications",
     "models.robustness.caption": (
         "Quarterly index under four specifications ({base_quarter} = {base_index}). "
-        "The shaded band is the 95% interval of the published index."
+        "The shaded band is the {ci} interval of the published index."
     ),
     "models.robustness.baseline": "Published",
-    "models.robustness.price_floor_1000": "Floor R$ 1,000/m²",
+    "models.robustness.price_floor_1000": "Floor {price}/m²",
     "models.robustness.huber_year": "Huber",
-    "models.robustness.ratio_floor_050": "Declared/base ≥ 0.50",
+    "models.robustness.ratio_floor_050": "Declared/base ≥ {ratio}",
     # Models: trajectory patterns
     "models.patterns.title": "Trajectory patterns by neighbourhood",
     "models.patterns.subtitle": (
@@ -260,4 +267,84 @@ EN_STRINGS: dict[str, str] = {
         "At least {minimum} apartments per {width} km band<br>"
         "and period, with block-face location, are required."
     ),
+    # Manifest alt texts (every number is filled in by the export from the data)
+    "alt.map": (
+        "Map of Belo Horizonte, drawn over neighbourhood outlines, with {shown} block-face "
+        "centroids sized by built area and coloured by real declared value per m² on the "
+        "Viridis scale, from {lower} or less to {upper} or more."
+    ),
+    "alt.distribution": (
+        "Overlaid histogram, on a logarithmic scale, of real declared value per m² from "
+        "{span}: {series}. Dotted vertical lines mark the medians. Every valid "
+        "observation is kept, without tail trimming."
+    ),
+    "alt.distribution.series": "{label} ({count} records, median {median})",
+    "alt.trend": (
+        "Monthly series from {span} of the median and interquartile range (" + _IQR + ") of "
+        "real declared value per m². {series}."
+    ),
+    "alt.trend.series": "{label}: median between {low} and {high}, with {last} in {month}",
+    "alt.neighbourhoods": (
+        "Density curves, on a logarithmic scale, of real declared value per m² ({period}) "
+        "for {count} reference neighbourhoods, ordered by median and compared with the "
+        "city median of {city}: {series}. Each curve marks its " + _IQR + " band and median."
+    ),
+    "alt.neighbourhoods.series": "{name} ({median})",
+    "alt.trajectories": (
+        "Quarterly series from {span} of median real declared value per m² in {names}, "
+        "against the dashed Belo Horizonte reference line. Range of the quarterly "
+        "medians: {series}."
+    ),
+    "alt.trajectories.series": "{name}, from {low} to {high}",
+    "alt.hedonic": (
+        "Line chart, on a logarithmic scale, from {span} ({base_quarter} = "
+        "{base_index}), comparing the hedonic price index for apartments and houses, with "
+        "its {ci}% interval, against the dotted raw geometric mean. The index reaches a "
+        "minimum of {minimum} in {minimum_quarter} and ends at {last} in {last_quarter}, "
+        "against {raw} for the raw mean. The coloured bands break down the gap between the "
+        "raw mean and the index. Largest contribution in the last quarter, {group}: "
+        "{value} in log × {scale}."
+    ),
+    "alt.robustness": (
+        "Line chart from {span}, with {base_quarter} at {base_index}. In the last "
+        "quarter ({last_quarter}): {series}. The shaded band is the {ci}% interval of the "
+        "published index, and the last series is dashed."
+    ),
+    "alt.robustness.series": "{label}, {value}",
+    "alt.patterns": (
+        "Three panels of apartment trajectories by neighbourhood, with two-year medians "
+        "from {first_period} to {last_period} and each neighbourhood centred on its own "
+        "{start_year}–{end_year} mean of {base_index}. {panels} Firm neighbourhoods are "
+        "thin lines; borderline ones are dashed grey."
+    ),
+    "alt.patterns.panel": (
+        "{label}, {size} neighbourhoods: the pattern centre goes from {first} in "
+        "{first_period} to {last} in {last_period}, with a minimum of {low} and a maximum "
+        "of {high}."
+    ),
+    "alt.tax": (
+        "Quarterly series from {span} of the share of transactions declared below the "
+        "ITBI tax base, for apartments and houses, with vertical lines for {milestones}. "
+        "{series}."
+    ),
+    "alt.tax.series": "{label}: between {low} and {high}, with {last} in {quarter}",
+    "alt.round_values": (
+        "Histogram of {total} nominal declared values between {min_value} and "
+        "{max_value} in {period}, in bins of {bin_width}. The dark bars, centred on "
+        "multiples of {multiple}, account for {share} of the records in the window and "
+        "average {ratio} times the number of transactions of the other bins."
+    ),
+    "alt.building_age": (
+        "Horizontal bar chart of real-value differences per m² for apartments ({period}) "
+        "relative to buildings {reference}, observed and adjusted for neighbourhood, area "
+        "and quarter: {series}."
+    ),
+    "alt.building_age.row_adjusted": "{label}, observed {observed} and adjusted {adjusted}",
+    "alt.building_age.row_observed": "{label}, observed {observed}",
+    "alt.distance": (
+        "Line chart of median real declared value per m² for apartments across {width} km "
+        "bands of straight-line distance from Praça Sete, up to {max_km} km, for "
+        "{periods}. Peak of the median: {peaks}."
+    ),
+    "alt.distance.peak": "{period}, {value} in the {low} to {high} km band",
 }

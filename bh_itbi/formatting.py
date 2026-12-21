@@ -56,9 +56,12 @@ def number(value: float, decimals: int = 0, lang: Lang = "pt") -> str:
     return formatted.translate(_PT_BR_SEPARATORS) if lang == "pt" else formatted
 
 
+COMPOSITION_SCALE = 100
+
+
 def composition_number(value: float, lang: Lang = "pt") -> str:
     """Display signed log × 100, keeping small non-zero values legible."""
-    scaled = value * 100
+    scaled = value * COMPOSITION_SCALE
     precise = 0 < abs(scaled) < SMALL_COMPOSITION_LOG_POINTS
     decimals = 4 if precise else 1
     magnitude = number(abs(scaled), decimals, lang=lang)
@@ -97,7 +100,7 @@ def scaled_currency(value: int, lang: Lang = "pt") -> str:
             return f"R$ {number(value // _MILLION, lang='en')} million"
         return currency(value, lang="en")
     if value == _MILLION:
-        return "R$ 1 milhão"
+        return f"R$ {number(value // _MILLION)} milhão"
     if value >= _MILLION and value % _MILLION == 0:
         return f"R$ {number(value // _MILLION)} milhões"
     if value >= _THOUSAND and value % _THOUSAND == 0:

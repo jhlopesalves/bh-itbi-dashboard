@@ -22,7 +22,15 @@ def composition_labels(lang: Lang = "pt") -> dict[str, str]:
 
 def age_labels(lang: Lang = "pt") -> dict[str, str]:
     """Return localised labels for building-age bands."""
-    return {band: tr(f"shared.age.{band}", lang) for band in cfg.AGE_BANDS}
+    # The source encodes both limits in closed bands and only the lower
+    # limit in the open band. The new-building band precedes the first closed one.
+    result = {}
+    for band in cfg.AGE_BANDS:
+        lower, _, upper = band.partition("_")
+        if band == "new":
+            upper = str(int(cfg.AGE_BANDS[1].split("_")[0]) - 1)
+        result[band] = tr(f"shared.age.{band}", lang).format(low=lower, high=upper)
+    return result
 
 
 TYPE_LABELS: dict[str, str] = type_labels("pt")

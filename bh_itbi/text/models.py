@@ -9,6 +9,7 @@ import pandas as pd
 from bh_itbi import config as cfg
 from bh_itbi.config import AuditEndpoint, Lang
 from bh_itbi.formatting import (
+    COMPOSITION_SCALE,
     composition_number,
     number,
     quarter_label,
@@ -33,6 +34,7 @@ def hedonic_subtitle(lang: Lang = "pt") -> str:
     """Return the hedonic index subtitle formatted for ``lang``."""
     base_quarter = quarter_label(f"{cfg.START_YEAR}-01-01", lang=lang)
     return tr("models.hedonic.subtitle", lang).format(
+        scale=COMPOSITION_SCALE,
         base_quarter=base_quarter,
         base_index=cfg.INDEX_BASE,
     )
@@ -42,6 +44,7 @@ def robustness_caption(lang: Lang = "pt") -> str:
     """Return the robustness comparison caption formatted for ``lang``."""
     base_quarter = quarter_label(f"{cfg.START_YEAR}-01-01", lang=lang)
     return tr("models.robustness.caption", lang).format(
+        ci=hedonic_ci_percent(lang),
         base_quarter=base_quarter,
         base_index=cfg.INDEX_BASE,
     )

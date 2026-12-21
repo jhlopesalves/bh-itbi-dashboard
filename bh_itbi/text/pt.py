@@ -1,5 +1,12 @@
 """Portuguese string table for figures, labels and manifest metadata."""
 
+from bh_itbi.config import COMPARISON_PROBABILITIES, QUARTILE_PROBABILITIES
+
+_IQR = f"P{round(100 * QUARTILE_PROBABILITIES[0])}–P{round(100 * QUARTILE_PROBABILITIES[-1])}"
+_OUTER = (
+    f"P{round(100 * COMPARISON_PROBABILITIES[0])}–P{round(100 * COMPARISON_PROBABILITIES[-1])}"
+)
+
 PT_STRINGS: dict[str, str] = {
     # Manifest and section/figure navigation labels
     "manifest.name": "Painel do Mercado Residencial de Belo Horizonte",
@@ -33,10 +40,10 @@ PT_STRINGS: dict[str, str] = {
     "shared.composition.age_band": "Faixa de idade",
     "shared.composition.property_type": "Tipo",
     "shared.composition.quarter": "Trimestre",
-    "shared.age.new": "Até 2 anos / na planta",
-    "shared.age.3_10": "3 a 10 anos",
-    "shared.age.11_25": "11 a 25 anos",
-    "shared.age.26_plus": "26 anos ou mais",
+    "shared.age.new": "Até {high} anos / na planta",
+    "shared.age.3_10": "{low} a {high} anos",
+    "shared.age.11_25": "{low} a {high} anos",
+    "shared.age.26_plus": "{low} anos ou mais",
     "shared.loading": "Carregando dados…",
     # Overview: map
     "overview.map.title": "Distribuição espacial do valor declarado",
@@ -74,13 +81,13 @@ PT_STRINGS: dict[str, str] = {
     # Overview: monthly trend
     "overview.trend.title": "Evolução mensal do valor real",
     "overview.trend.subtitle": (
-        "Mediana e intervalo interquartil (P25–P75), corrigidos pelo IPCA. "
+        "Mediana e intervalo interquartil (" + _IQR + "), corrigidos pelo IPCA. "
         "Mínimo de {minimum} transações por mês e tipo."
     ),
     "overview.trend.reference_name": "BH ({label})",
     "overview.trend.hover": (
         "<b>%{customdata[0]}</b><br>Mediana: R$ %{y:,.0f}/m²"
-        "<br>P25–P75: %{customdata[2]} a %{customdata[3]}"
+        "<br>" + _IQR + ": %{customdata[2]} a %{customdata[3]}"
         "<br>Transações: %{customdata[1]}<extra>%{fullData.name}</extra>"
     ),
     "overview.trend.reference_hover": (
@@ -93,11 +100,11 @@ PT_STRINGS: dict[str, str] = {
     # Overview: neighbourhood comparison
     "overview.comparison.title": "Comparação entre bairros",
     "overview.comparison.subtitle": (
-        "Distribuição do preço por m² em cada bairro. Faixa escura: P25–P75; "
+        "Distribuição do preço por m² em cada bairro. Faixa escura: " + _IQR + "; "
         "linha clara: mediana. Escala de densidade comum a todos os bairros."
     ),
     "overview.comparison.interval_subtitle": (
-        "Ponto: mediana. Faixa escura: P25–P75. Faixa clara: P10–P90."
+        "Ponto: mediana. Faixa escura: " + _IQR + ". Faixa clara: " + _OUTER + "."
     ),
     "overview.comparison.x_axis": "R$/m², valores reais (IPCA {ipca_base}), escala log",
     "overview.comparison.city_median_label": "mediana da cidade",
@@ -129,7 +136,7 @@ PT_STRINGS: dict[str, str] = {
     "models.hedonic.subtitle": (
         "Apartamentos e casas, escala log ({base_quarter} = {base_index}). Faixas: "
         "contribuição de cada característica observada para a diferença entre "
-        "a média bruta e o índice (log × 100)."
+        "a média bruta e o índice (log × {scale})."
     ),
     "models.hedonic.index_label": "Índice hedônico",
     "models.hedonic.ci_label": "IC {percent}%",
@@ -144,12 +151,12 @@ PT_STRINGS: dict[str, str] = {
     "models.robustness.title": "O índice de preços sob quatro especificações",
     "models.robustness.caption": (
         "Índice trimestral sob quatro especificações ({base_quarter} = {base_index}). "
-        "A faixa sombreada é o intervalo de 95% do índice publicado."
+        "A faixa sombreada é o intervalo de {ci} do índice publicado."
     ),
     "models.robustness.baseline": "Publicado",
-    "models.robustness.price_floor_1000": "Piso R$ 1.000/m²",
+    "models.robustness.price_floor_1000": "Piso {price}/m²",
     "models.robustness.huber_year": "Huber",
-    "models.robustness.ratio_floor_050": "Declarado/base ≥ 0,50",
+    "models.robustness.ratio_floor_050": "Declarado/base ≥ {ratio}",
     # Models: trajectory patterns
     "models.patterns.title": "Padrões de trajetória por bairro",
     "models.patterns.subtitle": (
@@ -262,4 +269,85 @@ PT_STRINGS: dict[str, str] = {
         "São necessários {minimum} apartamentos por faixa de {width} km<br>"
         "e período, com localização de face."
     ),
+    # Manifest alt texts (every number is filled in by the export from the data)
+    "alt.map": (
+        "Mapa de Belo Horizonte, sobre o contorno dos bairros, com {shown} centroides de "
+        "face de quadra dimensionados pela área construída e coloridos pelo valor declarado "
+        "real por m² na escala Viridis, de {lower} ou menos a {upper} ou mais."
+    ),
+    "alt.distribution": (
+        "Histograma sobreposto, em escala logarítmica, do valor declarado real por m² de "
+        "{span}: {series}. Linhas verticais pontilhadas marcam as medianas. Todas as "
+        "observações válidas são mantidas, sem corte nas caudas."
+    ),
+    "alt.distribution.series": "{label} ({count} registros, mediana de {median})",
+    "alt.trend": (
+        "Séries mensais de {span} da mediana e da faixa interquartil (" + _IQR + ") do valor "
+        "declarado real por m². {series}."
+    ),
+    "alt.trend.series": "{label}: mediana entre {low} e {high}, com {last} em {month}",
+    "alt.neighbourhoods": (
+        "Curvas de densidade, em escala logarítmica, do valor declarado real por m² "
+        "({period}) em {count} bairros de referência, ordenados pela mediana e comparados "
+        "à mediana da cidade, {city}: {series}. Cada curva marca a faixa "
+        + _IQR
+        + " e a mediana."
+    ),
+    "alt.neighbourhoods.series": "{name} ({median})",
+    "alt.trajectories": (
+        "Séries trimestrais de {span} da mediana do valor declarado real por m² em "
+        "{names}, comparadas à linha tracejada de Belo Horizonte. Faixa das medianas "
+        "trimestrais: {series}."
+    ),
+    "alt.trajectories.series": "{name}, de {low} a {high}",
+    "alt.hedonic": (
+        "Gráfico de linhas, em escala logarítmica, de {span} ({base_quarter} = "
+        "{base_index}), que compara o índice hedônico de apartamentos e casas, com o "
+        "intervalo de {ci}%, à média geométrica bruta, pontilhada. O índice chega ao mínimo "
+        "de {minimum} em {minimum_quarter} e termina em {last} em {last_quarter}, contra "
+        "{raw} da média bruta. As faixas coloridas decompõem a diferença entre a média "
+        "bruta e o índice. Maior contribuição no último trimestre, {group}: "
+        "{value} em log × {scale}."
+    ),
+    "alt.robustness": (
+        "Gráfico de linhas de {span}, com {base_quarter} igual a {base_index}. No "
+        "último trimestre ({last_quarter}): {series}. A faixa sombreada é o intervalo de "
+        "{ci}% do índice publicado, e a última série é tracejada."
+    ),
+    "alt.robustness.series": "{label}, {value}",
+    "alt.patterns": (
+        "Três painéis com trajetórias de apartamentos por bairro, com medianas por biênio "
+        "de {first_period} a {last_period} e cada bairro centrado na própria média de "
+        "{start_year}–{end_year}, igual a {base_index}. {panels} Bairros firmes aparecem "
+        "em linhas finas, e os de fronteira, em tracejado cinza."
+    ),
+    "alt.patterns.panel": (
+        "{label}, {size} bairros: o centro do padrão vai de {first} em {first_period} a "
+        "{last} em {last_period}, com mínimo de {low} e máximo de {high}."
+    ),
+    "alt.tax": (
+        "Séries trimestrais de {span} da parcela de transações com valor declarado "
+        "abaixo da base de cálculo do ITBI, para apartamentos e casas, com linhas "
+        "verticais para {milestones}. {series}."
+    ),
+    "alt.tax.series": "{label}: entre {low} e {high}, com {last} em {quarter}",
+    "alt.round_values": (
+        "Histograma de {total} valores declarados nominais entre {min_value} e "
+        "{max_value} em {period}, em faixas de {bin_width}. As barras escuras, centradas "
+        "em múltiplos de {multiple}, reúnem {share} dos registros da janela e têm, em "
+        "média, {ratio} vezes o número de transações das demais faixas."
+    ),
+    "alt.building_age": (
+        "Gráfico de barras horizontais das diferenças de valor real por m² de apartamentos "
+        "({period}) frente a imóveis com {reference}, observadas e ajustadas por bairro, "
+        "área e trimestre: {series}."
+    ),
+    "alt.building_age.row_adjusted": "{label}, observada {observed} e ajustada {adjusted}",
+    "alt.building_age.row_observed": "{label}, observada {observed}",
+    "alt.distance": (
+        "Gráfico de linhas da mediana do valor declarado real por m² de apartamentos em "
+        "faixas de {width} km de distância em linha reta da Praça Sete, até {max_km} km, "
+        "para {periods}. Pico da mediana: {peaks}."
+    ),
+    "alt.distance.peak": "{period}, {value} na faixa de {low} a {high} km",
 }
