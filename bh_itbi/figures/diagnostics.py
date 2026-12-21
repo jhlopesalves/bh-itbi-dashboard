@@ -21,34 +21,21 @@ from bh_itbi.config import (
     HEAPING_MINIMUM,
     QUARTER_VISIBILITY,
     TAX_MILESTONE_DATES,
+    Lang,
 )
 from bh_itbi.filters import Filters, quarter_range
 from bh_itbi.formatting import age_percent, number, quarter_label
 from bh_itbi.text.diagnostics import (
-    AGE_ADJUSTED_LABEL,
-    AGE_EMPTY_MESSAGE,
-    AGE_REFERENCE_LABEL,
-    DISTANCE_AXIS_TITLE,
-    DISTANCE_EMPTY_MESSAGE,
-    DISTANCE_HOVER,
-    HEAPING_EMPTY_MESSAGE,
-    HEAPING_HOVER,
-    HEAPING_OTHER_BINS_LABEL,
-    HEAPING_ROUND_BINS_LABEL,
-    NOMINAL_DECLARED_AXIS_TITLE,
-    TAX_BASE_EMPTY_MESSAGE,
-    TAX_HOVER,
-    TAX_MILESTONE_LABELS,
-    TAX_SHARE_AXIS_TITLE,
+    age_empty_message,
     age_row_tooltip,
+    distance_empty_message,
+    heaping_empty_message,
+    heaping_round_bins_label,
+    tax_base_empty_message,
+    tax_milestone_labels,
 )
-from bh_itbi.text.shared import (
-    AGE_LABELS,
-    COMPOSITION_LABELS,
-    REAL_PRICE_AXIS_TITLE,
-    TRANSACTIONS_AXIS_TITLE,
-    TYPE_LABELS,
-)
+from bh_itbi.text.shared import age_labels, composition_labels, type_labels
+from bh_itbi.text.tables import tr
 from bh_itbi.theme import (
     AGE_FILLS,
     DISTANCE_PERIOD_STYLES,
@@ -142,44 +129,46 @@ def age_segments(
     return segments
 
 
-def age_chart_data(result: AgePremiums) -> AgeChart:
+def age_chart_data(result: AgePremiums, lang: Lang = "pt") -> AgeChart:
     """Keep axis coordinates in log points and send preformatted tooltip strings."""
     rows: list[AgeChartRow] = []
     visible: set[str] = set()
+    band_labels = age_labels(lang)
+    comp_labels = composition_labels(lang)
+    ref_label = tr("diagnostics.age.reference_label", lang)
+    obs_word = tr("diagnostics.age.observed_label", lang)
+    adj_word = tr("diagnostics.age.adjusted_label", lang)
     for key, row in result.table.iterrows():
-        label = AGE_LABELS[str(key)]
+        label = band_labels[str(key)]
         observed = float(row["observed"])
         reference = key == AGE_REFERENCE
-        observed_percent = age_percent(observed)
+        observed_percent = age_percent(observed, lang=lang)
         adjusted_label = ""
         segments: list[AgeSegment] = []
         interval: tuple[float, float] | None = None
         adjusted_details: tuple[float, float, float, dict[str, float]] | None = None
         if not reference and "adjusted" in row:
             adjusted = float(row["adjusted"])
-            adjusted_percent = age_percent(adjusted)
+            adjusted_percent = age_percent(adjusted, lang=lang)
             contributions = {group: float(row[group]) for group in AGE_GROUPS}
             segments = age_segments(adjusted, contributions, observed)
             visible.update(segment["group"] for segment in segments if not segment["hidden"])
             lower, upper = float(row["lower"]), float(row["upper"])
             interval = (lower, upper)
-            adjusted_label = f"{AGE_ADJUSTED_LABEL} {adjusted_percent}"
+            adjusted_label = f"{adj_word} {adjusted_percent}"
             adjusted_details = (adjusted, lower, upper, contributions)
         tooltip = age_row_tooltip(
             label,
-            float(row["n"]),
-            float(row["geometric_mean"]),
-            observed,
+            (float(row["n"]), float(row["geometric_mean"]), observed),
             adjusted_details,
+            lang=lang,
         )
         rows.append(
             {
                 "label": label,
                 "reference": reference,
                 "observed": observed,
-                "observed_label": AGE_REFERENCE_LABEL
-                if reference
-                else f"observado {observed_percent}",
+                "observed_label": ref_label if reference else f"{obs_word} {observed_percent}",
                 "adjusted_label": adjusted_label,
                 "segments": segments,
                 "interval": interval,
@@ -189,19 +178,19 @@ def age_chart_data(result: AgePremiums) -> AgeChart:
     return {
         "rows": rows,
         "fills": {group: fill for group, fill in AGE_FILLS.items() if group in visible},
-        "labels": {group: COMPOSITION_LABELS[group] for group in AGE_FILLS if group in visible},
+        "labels": {group: comp_labels[group] for group in AGE_FILLS if group in visible},
         "teal": TEAL,
-        "empty": result.unavailable or AGE_EMPTY_MESSAGE,
+        "empty": result.unavailable or age_empty_message(lang),
     }
 
 
-def tax_base_figure(table: pd.DataFrame, filters: Filters) -> go.Figure:
+def tax_base_figure(table: pd.DataFrame, filters: Filters, lang: Lang = "pt") -> go.Figure:
     """Retain missing or suppressed quarters instead of joining across them."""
     if table.empty or table["share"].isna().all():
-        return empty_figure(TAX_BASE_EMPTY_MESSAGE)
+        return empty_figure(tax_base_empty_message(lang), lang=lang)
     fig = go.Figure()
     periods = quarter_range(filters.start_year, filters.end_year)
-    for property_type, label in TYPE_LABELS.items():
+    for property_type, label in type_labels(lang).items():
         rows = (
             table.loc[table["property_type"].eq(property_type)]
             .set_index("quarter")
@@ -220,27 +209,29 @@ def tax_base_figure(table: pd.DataFrame, filters: Filters) -> go.Figure:
                 connectgaps=False,
                 line=dict(style["line"]),
                 customdata=[
-                    [quarter_label(t), number(n)]
+                    [quarter_label(t, lang=lang), number(n, lang=lang)]
                     for t, n in zip(rows.index, rows["n"], strict=True)
                 ],
-                hovertemplate=TAX_HOVER,
+                hovertemplate=tr("diagnostics.tax.hover", lang),
             )
         )
-    themed(fig)
+    themed(fig, lang=lang)
     start, end = f"{filters.start_year}-01-01", f"{filters.end_year}-12-31"
     fig.update_xaxes(tickformat="%Y", dtick="M24", range=[start, end])
-    fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text=TAX_SHARE_AXIS_TITLE)
-    _tax_milestone_lines(fig, start, end)
+    fig.update_yaxes(
+        range=[0, 1], tickformat=".0%", title_text=tr("diagnostics.tax.y_axis", lang)
+    )
+    _tax_milestone_lines(fig, start, end, lang=lang)
     return fig
 
 
-def _tax_milestone_lines(fig: go.Figure, start: str, end: str) -> None:
+def _tax_milestone_lines(fig: go.Figure, start: str, end: str, lang: Lang = "pt") -> None:
     """Mark in-range dates with disjoint label rows above the plotting area."""
     shifts = (20, 4, 36)
     milestones = [
         (date, label, shift)
         for date, label, shift in zip(
-            TAX_MILESTONE_DATES, TAX_MILESTONE_LABELS, shifts, strict=True
+            TAX_MILESTONE_DATES, tax_milestone_labels(lang), shifts, strict=True
         )
         if start <= date <= end
     ]
@@ -277,14 +268,14 @@ def _tax_milestone_lines(fig: go.Figure, start: str, end: str) -> None:
     fig.update_layout(margin={"t": 60})
 
 
-def heaping_figure(table: pd.DataFrame) -> go.Figure:
+def heaping_figure(table: pd.DataFrame, lang: Lang = "pt") -> go.Figure:
     """Highlight centred bins near round amounts, without a fitted counterfactual."""
     if table["n"].sum() < HEAPING_MINIMUM:
-        return empty_figure(HEAPING_EMPTY_MESSAGE)
+        return empty_figure(heaping_empty_message(lang), lang=lang)
     fig = go.Figure()
     for highlighted, label, color in [
-        (False, HEAPING_OTHER_BINS_LABEL, NEUTRAL_BAR),
-        (True, HEAPING_ROUND_BINS_LABEL, INK),
+        (False, tr("diagnostics.heaping.other_bins", lang), NEUTRAL_BAR),
+        (True, heaping_round_bins_label(lang), INK),
     ]:
         rows = table.loc[table["is_round_bin"].eq(highlighted)]
         fig.add_trace(
@@ -294,17 +285,19 @@ def heaping_figure(table: pd.DataFrame) -> go.Figure:
                 width=HEAPING_BAR_WIDTH,
                 name=label,
                 marker={"color": color, "line": {"width": 0}},
-                hovertemplate=HEAPING_HOVER,
+                hovertemplate=tr("diagnostics.heaping.hover", lang),
             )
         )
-    themed(fig)
+    themed(fig, lang=lang)
     fig.update_layout(barmode="overlay", margin={"l": 50, "r": 18, "t": 12})
-    fig.update_xaxes(title_text=NOMINAL_DECLARED_AXIS_TITLE, tickformat=",.0f", nticks=5)
-    fig.update_yaxes(title_text=TRANSACTIONS_AXIS_TITLE, rangemode="tozero")
+    fig.update_xaxes(
+        title_text=tr("diagnostics.heaping.x_axis", lang), tickformat=",.0f", nticks=5
+    )
+    fig.update_yaxes(title_text=tr("shared.transactions_axis", lang), rangemode="tozero")
     return fig
 
 
-def _distance_traces(fig: go.Figure, table: pd.DataFrame) -> list[float]:
+def _distance_traces(fig: go.Figure, table: pd.DataFrame, lang: Lang = "pt") -> list[float]:
     """Draw period medians with gaps and collect the values used for axis limits."""
     plotted: list[float] = []
     half_band = DISTANCE_BAND_WIDTH_KM / 2
@@ -330,16 +323,20 @@ def _distance_traces(fig: go.Figure, table: pd.DataFrame) -> list[float]:
                 },
                 connectgaps=False,
                 customdata=[
-                    [number(t - half_band), number(t + half_band), number(n)]
+                    [
+                        number(t - half_band, lang=lang),
+                        number(t + half_band, lang=lang),
+                        number(n, lang=lang),
+                    ]
                     for t, n in zip(rows.index, rows["n"], strict=True)
                 ],
-                hovertemplate=DISTANCE_HOVER,
+                hovertemplate=tr("diagnostics.distance.hover", lang),
             )
         )
     return plotted
 
 
-def distance_figure(table: pd.DataFrame) -> go.Figure:
+def distance_figure(table: pd.DataFrame, lang: Lang = "pt") -> go.Figure:
     """Draw the period medians with gaps for bands below the count threshold."""
     if not table.empty:
         unknown = set(table["period"].dropna()) - DISTANCE_PERIOD_STYLES.keys()
@@ -348,20 +345,22 @@ def distance_figure(table: pd.DataFrame) -> go.Figure:
                 f"Missing styles for distance periods: {', '.join(sorted(unknown))}."
             )
     if table.empty or table["median"].isna().all():
-        return empty_figure(DISTANCE_EMPTY_MESSAGE)
+        return empty_figure(distance_empty_message(lang), lang=lang)
     fig = go.Figure()
-    plotted = _distance_traces(fig, table)
+    plotted = _distance_traces(fig, table, lang=lang)
     # Keep this y-axis range calculation synchronised with fitVisiblePeriods
     # in assets/distance-labels.js.
     lower, upper = padded_price_range(min(plotted), max(plotted))
-    themed(fig).update_layout(showlegend=True, meta={"pad_fraction": DISTANCE_PAD_FRACTION})
+    themed(fig, lang=lang).update_layout(
+        showlegend=True, meta={"pad_fraction": DISTANCE_PAD_FRACTION}
+    )
     fig.update_xaxes(
-        title_text=DISTANCE_AXIS_TITLE,
+        title_text=tr("diagnostics.distance.x_axis", lang),
         range=[0, DISTANCE_MAX_KM],
         dtick=2,
     )
     fig.update_yaxes(
-        title_text=REAL_PRICE_AXIS_TITLE,
+        title_text=tr("shared.real_price_axis", lang),
         range=[lower, upper],
         tick0=0,
         dtick=DISTANCE_PRICE_STEP,

@@ -21,9 +21,12 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "kaleido>=1.5.2",
     "pandas-stubs>=3.0.0.260204",
+    "pillow>=13.0.0",
     "pyright>=1.1.408",
     "pytest>=9.2.0",
+    "resvg-py>=0.5.0",
     "ruff>=0.17.5",
 ]
 

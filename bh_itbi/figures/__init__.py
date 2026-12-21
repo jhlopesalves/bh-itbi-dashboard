@@ -25,6 +25,7 @@ from bh_itbi.figures.overview import (
     neighbourhood_trajectories_figure,
     temporal_figure,
 )
+from bh_itbi.figures.svg import age_chart_svg, neighbourhood_comparison_svg
 from bh_itbi.text.overview import (
     DISTRIBUTION_LABELS,
 )
@@ -37,6 +38,7 @@ __all__ = [
     "ComparisonPlot",
     "ComparisonRow",
     "age_chart_data",
+    "age_chart_svg",
     "age_segments",
     "band_traces",
     "distance_figure",
@@ -45,6 +47,7 @@ __all__ = [
     "hedonic_figure",
     "map_figure",
     "neighbourhood_comparison_data",
+    "neighbourhood_comparison_svg",
     "neighbourhood_trajectories_figure",
     "pattern_figures",
     "ribbon_grid",

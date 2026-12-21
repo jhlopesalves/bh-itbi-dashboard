@@ -34,7 +34,7 @@ from bh_itbi.audit_checks import (
     round_number_diagnostics,
     tax_base_diagnostics,
 )
-from bh_itbi.audit_figure import IndexSeries, index_comparison_svg
+from bh_itbi.audit_figure import comparison_series, index_comparison_svg
 from bh_itbi.audit_patterns import AuditPatterns, audit_trajectory_patterns
 from bh_itbi.cluster import (
     ClusterMetadata,
@@ -529,12 +529,7 @@ def _files_section(manifest: AuditManifest) -> str:
     )
 
 
-COMPARISON_SERIES = (
-    IndexSeries("baseline", "Published", "#1d6f73"),
-    IndexSeries("price_floor_1000", "Floor R$1,000/m²", "#b0612c"),
-    IndexSeries("huber_year", "Huber", "#5b4b8a"),
-    IndexSeries("ratio_floor_050", "Declared/base ≥ 0.50", "#7a7a7a", "5 4"),
-)
+COMPARISON_SERIES = comparison_series("en")
 
 
 def _render_audit_report(manifest: AuditManifest, outputs: _AuditOutputs) -> str:
@@ -581,7 +576,7 @@ def _publish_audit_outputs(
     _write_audit_text(destination / "report.md", report)
     _write_audit_text(
         destination / "index_comparison.svg",
-        index_comparison_svg(outputs.sensitivity.index, COMPARISON_SERIES),
+        index_comparison_svg(outputs.sensitivity.index, COMPARISON_SERIES, lang="en"),
     )
     _write_audit_json(destination / "manifest.json", manifest)
 

@@ -1,4 +1,4 @@
-"""User-visible Portuguese copy."""
+"""User-visible models copy and bilingual figure text helpers."""
 
 from __future__ import annotations
 
@@ -7,23 +7,59 @@ from collections.abc import Mapping, Sequence
 import pandas as pd
 
 from bh_itbi import config as cfg
-from bh_itbi.config import AuditEndpoint
+from bh_itbi.config import AuditEndpoint, Lang
 from bh_itbi.formatting import (
+    COMPOSITION_SCALE,
     composition_number,
     number,
     quarter_label,
 )
-from bh_itbi.text.shared import (
-    ALL_TYPES_LABEL,
-    COMPOSITION_LABELS,
-    TYPE_LABELS,
-)
+from bh_itbi.text.shared import COMPOSITION_LABELS, composition_labels
+from bh_itbi.text.tables import tr
+
+
+def hedonic_ci_percent(lang: Lang = "pt") -> str:
+    """Return the formatted confidence level percentage for the hedonic index."""
+    return f"{number(cfg.HEDONIC_CONFIDENCE_LEVEL * 100, lang=lang)}%"
+
+
+def hedonic_index_trace_name(lang: Lang = "pt") -> str:
+    """Return the localised legend label for the hedonic index trace."""
+    return tr("models.hedonic.index_trace", lang).format(
+        percent=number(cfg.HEDONIC_CONFIDENCE_LEVEL * 100, lang=lang)
+    )
+
+
+def hedonic_subtitle(lang: Lang = "pt") -> str:
+    """Return the hedonic index subtitle formatted for ``lang``."""
+    base_quarter = quarter_label(f"{cfg.START_YEAR}-01-01", lang=lang)
+    return tr("models.hedonic.subtitle", lang).format(
+        scale=COMPOSITION_SCALE,
+        base_quarter=base_quarter,
+        base_index=cfg.INDEX_BASE,
+    )
+
+
+def robustness_caption(lang: Lang = "pt") -> str:
+    """Return the robustness comparison caption formatted for ``lang``."""
+    base_quarter = quarter_label(f"{cfg.START_YEAR}-01-01", lang=lang)
+    return tr("models.robustness.caption", lang).format(
+        ci=hedonic_ci_percent(lang),
+        base_quarter=base_quarter,
+        base_index=cfg.INDEX_BASE,
+    )
+
+
+def pattern_labels(lang: Lang = "pt") -> dict[str, str]:
+    """Return localised headings for the three trajectory patterns."""
+    return {name: tr(f"models.patterns.{name}", lang) for name in cfg.PATTERN_ORDER}
+
 
 MODELS_UNAVAILABLE_BANNER = (
     "Os índices ainda não estão disponíveis nesta instalação. "
     "Consulte a preparação descrita no README."
 )
-MODELS_EYEBROW = f"POPULAÇÕES FIXAS · {cfg.START_YEAR}–{cfg.END_YEAR}"
+MODELS_EYEBROW = f"POPULAÇÕES FIXAS, {cfg.START_YEAR}–{cfg.END_YEAR}"
 MODELS_SECTION_TITLE = "Índice hedônico e padrões de trajetória"
 MODELS_DESCRIPTION = (
     "Estimativas sobre a amostra fixa descrita em cada análise. "
@@ -33,36 +69,24 @@ MODEL_METRIC_OBSERVATIONS = "observações no modelo hedônico"
 MODEL_METRIC_NEIGHBOURHOODS = (
     f"bairros com ao menos {cfg.HEDONIC_NEIGHBOURHOOD_MINIMUM} registros"
 )
-MODEL_METRIC_R2 = "R² · log do valor declarado real por m²"
-HEDONIC_TITLE = "Preço ajustado, média bruta e o que separa as duas"
-HEDONIC_SUBTITLE = (
-    f"{ALL_TYPES_LABEL} · escala log, 1º tri. {cfg.START_YEAR} = {cfg.INDEX_BASE} · faixas: "
-    "contribuição de cada característica observada para a diferença entre "
-    "a média bruta e o índice (log × 100)."
+MODEL_METRIC_R2 = "R² (log do valor declarado real por m²)"
+HEDONIC_TITLE = tr("models.hedonic.title", "pt")
+HEDONIC_SUBTITLE = hedonic_subtitle("pt")
+HEDONIC_RAW_TRACE_NAME = tr("models.hedonic.raw_trace", "pt")
+HEDONIC_INDEX_LABEL = tr("models.hedonic.index_label", "pt")
+_HEDONIC_CI_PERCENT = hedonic_ci_percent("pt")
+_HEDONIC_CI = tr("models.hedonic.ci_label", "pt").format(
+    percent=number(cfg.HEDONIC_CONFIDENCE_LEVEL * 100)
 )
-HEDONIC_RAW_TRACE_NAME = "Média bruta"
-HEDONIC_INDEX_LABEL = "Índice hedônico"
-_HEDONIC_CI_PERCENT = f"{number(cfg.HEDONIC_CONFIDENCE_LEVEL * 100)}%"
-_HEDONIC_CI = f"IC {_HEDONIC_CI_PERCENT}"
-HEDONIC_INDEX_TRACE_NAME = f"{HEDONIC_INDEX_LABEL} · {_HEDONIC_CI}"
+HEDONIC_INDEX_TRACE_NAME = hedonic_index_trace_name("pt")
 SENSITIVITY_NOTE_EYEBROW = "SENSIBILIDADE"
-PATTERNS_TITLE = "Padrões de trajetória por bairro"
-PATTERN_LABELS = {
-    "falling": "Queda e estabilização",
-    "stable": "Estáveis",
-    "rising": "Alta recente",
-}
+PATTERNS_TITLE = tr("models.patterns.title", "pt")
+PATTERN_LABELS = pattern_labels("pt")
 PATTERN_MEMBERS_SUMMARY = "Bairros deste padrão"
 PATTERN_FIRM_LABEL = "Firmes"
 PATTERN_BORDERLINE_LABEL = "De fronteira"
-PATTERN_MEMBER_HOVER = (
-    "<b>%{fullData.name}</b><br>%{x}: %{y:.1f}"
-    "<br>No mesmo padrão em %{customdata:.0%} das reamostragens<extra></extra>"
-)
-PATTERN_CENTRE_HOVER = (
-    "Centro do padrão<br>%{x}: %{y:.1f}<br>"
-    "8 de cada 10 reamostragens: %{customdata[0]:.1f} a %{customdata[1]:.1f}<extra></extra>"
-)
+PATTERN_MEMBER_HOVER = tr("models.patterns.member_hover", "pt")
+PATTERN_CENTRE_HOVER = tr("models.patterns.centre_hover", "pt")
 AUDIT_LINK_TEXT = "Consultar a auditoria"
 AUDIT_REPORT_URL = f"{cfg.REPOSITORY_URL}/blob/main/docs/robustness/report.md"
 _PATTERN_SHARE_LABELS = {
@@ -101,18 +125,21 @@ def hedonic_note(final_contributions: Mapping[str, float]) -> str:
     return note
 
 
-def hedonic_hover(groups: Sequence[str]) -> str:
+def hedonic_hover(groups: Sequence[str], lang: Lang = "pt") -> str:
     """Label the adjusted index, its interval and the composition terms in order."""
+    labels = composition_labels(lang)
+    ci_label = tr("models.hedonic.ci_label", lang).format(
+        percent=number(cfg.HEDONIC_CONFIDENCE_LEVEL * 100, lang=lang)
+    )
+    header = tr("models.hedonic.hover_header", lang).format(
+        index_label=tr("models.hedonic.index_label", lang),
+        ci_label=ci_label,
+        raw_label=tr("models.hedonic.raw_trace", lang),
+    )
     contributions = "".join(
-        f"<br>{COMPOSITION_LABELS[group]}: %{{customdata[{i}]}}"
-        for i, group in enumerate(groups, start=5)
+        f"<br>{labels[group]}: %{{customdata[{i}]}}" for i, group in enumerate(groups, start=5)
     )
-    return (
-        f"<b>%{{customdata[0]}}</b><br>{HEDONIC_INDEX_LABEL}: %{{customdata[1]}}"
-        f"<br>{_HEDONIC_CI}: %{{customdata[2]}} a %{{customdata[3]}}"
-        f"<br>{HEDONIC_RAW_TRACE_NAME}: %{{customdata[4]}}<br><br>Composição (log × 100)"
-        f"{contributions}<extra></extra>"
-    )
+    return f"{header}{contributions}<extra></extra>"
 
 
 def sensitivity_note(endpoint: AuditEndpoint) -> str:
@@ -129,20 +156,23 @@ def sensitivity_note(endpoint: AuditEndpoint) -> str:
     )
 
 
-def patterns_subtitle(n_neighbourhoods: int, period_minimum: int) -> str:
+def patterns_subtitle(n_neighbourhoods: int, period_minimum: int, lang: Lang = "pt") -> str:
     """Describe the pattern population, adjustment, period and index base."""
-    return (
-        f"{TYPE_LABELS['apartment']} · valor real por m² ajustado por área e idade do imóvel · "
-        f"medianas por biênio · {number(n_neighbourhoods)} bairros com ao menos "
-        f"{number(period_minimum)} registros em cada biênio · "
-        f"{cfg.INDEX_BASE} = média do próprio bairro em {cfg.START_YEAR}–{cfg.END_YEAR}."
+    return tr("models.patterns.subtitle", lang).format(
+        neighbourhoods=number(n_neighbourhoods, lang=lang),
+        period_minimum=number(period_minimum, lang=lang),
+        base_index=cfg.INDEX_BASE,
+        start_year=cfg.START_YEAR,
+        end_year=cfg.END_YEAR,
     )
 
 
-def pattern_counts(size: int, firm: int) -> str:
+def pattern_counts(size: int, firm: int, lang: Lang = "pt") -> str:
     """State the displayed pattern's total, firm and borderline counts."""
-    return (
-        f"{number(size)} bairros · {number(firm)} firmes · {number(size - firm)} de fronteira"
+    return tr("models.patterns.counts", lang).format(
+        size=number(size, lang=lang),
+        firm=number(firm, lang=lang),
+        borderline=number(size - firm, lang=lang),
     )
 
 

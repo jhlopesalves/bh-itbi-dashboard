@@ -42,7 +42,6 @@ def methodology() -> html.Details:
                                         target="_blank",
                                         rel="noopener noreferrer",
                                     ),
-                                    " · ",
                                     html.A(
                                         text.METHODOLOGY_VERSION_LINK,
                                         href=f"{SOURCE_BLOB_URL}/README.md",

@@ -12,7 +12,7 @@ from bh_itbi.config import ROOT
 
 PACKAGE_DIR = ROOT / "bh_itbi"
 
-# Layer order from top (0) to bottom (10). A module may import only from layers
+# Layer order from top (0) to bottom (11). A module may import only from layers
 # with a lower or equal rank, and the full module dependency graph must be acyclic.
 LAYER_RANK: dict[str, int] = {
     "bh_itbi": 0,
@@ -42,6 +42,7 @@ LAYER_RANK: dict[str, int] = {
     "bh_itbi.layout": 8,
     "bh_itbi.callbacks": 9,
     "bh_itbi.app": 10,
+    "bh_itbi.export": 11,
 }
 
 
@@ -176,6 +177,7 @@ def test_serving_cannot_reach_the_audit_modules() -> None:
         "bh_itbi.audit_checks",
         "bh_itbi.audit_patterns",
         "bh_itbi.audit",
+        "bh_itbi.export",
     }
     serving_layers = {
         "bh_itbi.app",

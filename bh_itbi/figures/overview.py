@@ -15,6 +15,7 @@ from bh_itbi.config import (
     LONG_TIME_AXIS_SPAN_YEARS,
     MAP_CENTRE,
     MAP_ZOOM,
+    Lang,
 )
 from bh_itbi.filters import Filters
 from bh_itbi.formatting import currency, month_label, number, quarter_label
@@ -26,22 +27,11 @@ from bh_itbi.overview import (
 )
 from bh_itbi.stats import trim_log_density
 from bh_itbi.text.overview import (
-    CITY_TRAJECTORY_HOVER,
-    COMPARISON_AXIS_TITLE,
-    MAP_COLORBAR_TITLE,
-    MAP_EMPTY_MESSAGE,
-    MAP_HOVER,
-    TEMPORAL_EMPTY_MESSAGE,
-    TEMPORAL_HOVER,
-    TEMPORAL_REFERENCE_HOVER,
-    TRAJECTORIES_HOVER,
+    comparison_axis_title,
+    temporal_empty_message,
 )
-from bh_itbi.text.shared import (
-    CITY_NAME,
-    REAL_PRICE_AXIS_TITLE,
-    TYPE_LABELS,
-    UNKNOWN_NEIGHBOURHOOD_LABEL,
-)
+from bh_itbi.text.shared import type_labels
+from bh_itbi.text.tables import tr
 from bh_itbi.theme import (
     INK,
     MUTED,
@@ -115,7 +105,9 @@ def _band(fig: go.Figure, rows: pd.DataFrame, group: str) -> list[pd.Series]:
     return bounds
 
 
-def _apply_time_axis(fig: go.Figure, filters: Filters, plotted: Sequence[pd.Series]) -> None:
+def _apply_time_axis(
+    fig: go.Figure, filters: Filters, plotted: Sequence[pd.Series], lang: Lang = "pt"
+) -> None:
     """Configure the shared date x-axis and real-price y-axis for time series."""
     span = filters.end_year - filters.start_year
     fig.update_xaxes(
@@ -123,30 +115,32 @@ def _apply_time_axis(fig: go.Figure, filters: Filters, plotted: Sequence[pd.Seri
         tickformat="%Y" if span > 0 else "%b",
         range=[f"{filters.start_year}-01-01", f"{filters.end_year}-12-31"],
     )
-    fig.update_yaxes(title_text=REAL_PRICE_AXIS_TITLE)
+    fig.update_yaxes(title_text=tr("shared.real_price_axis", lang))
     values = pd.concat(plotted).dropna()
     if not values.empty:
         fig.update_yaxes(range=padded_price_range(float(values.min()), float(values.max())))
 
 
-def _monthly_reference_trace(rows: pd.DataFrame, label: str) -> go.Scatter:
+def _monthly_reference_trace(rows: pd.DataFrame, label: str, lang: Lang = "pt") -> go.Scatter:
     """Label each type's city median while preserving its legend and tooltip."""
     return go.Scatter(
         x=rows["month"],
         y=rows["median"],
-        name=f"BH · {label}",
+        name=tr("overview.trend.reference_name", lang).format(label=label),
         mode="lines",
         line=dict(REFERENCE),
         connectgaps=False,
         customdata=[
-            [month_label(month), number(n)]
+            [month_label(month, lang=lang), number(n, lang=lang)]
             for month, n in zip(rows["month"], rows["n"], strict=True)
         ],
-        hovertemplate=TEMPORAL_REFERENCE_HOVER,
+        hovertemplate=tr("overview.trend.reference_hover", lang),
     )
 
 
-def _monthly_median_trace(rows: pd.DataFrame, kind: str, label: str) -> go.Scatter:
+def _monthly_median_trace(
+    rows: pd.DataFrame, kind: str, label: str, lang: Lang = "pt"
+) -> go.Scatter:
     """Draw a solid median with January markers that also identify its legend entry."""
     style = TYPE_STYLES[kind]
     colour = style["line"]["color"]
@@ -164,16 +158,23 @@ def _monthly_median_trace(rows: pd.DataFrame, kind: str, label: str) -> go.Scatt
         connectgaps=False,
         legendgroup=kind,
         customdata=[
-            [month_label(month), number(n), currency(p25), currency(p75)]
+            [
+                month_label(month, lang=lang),
+                number(n, lang=lang),
+                currency(p25, lang=lang),
+                currency(p75, lang=lang),
+            ]
             for month, n, p25, p75 in rows[["month", "n", "p25", "p75"]].itertuples(
                 index=False, name=None
             )
         ],
-        hovertemplate=TEMPORAL_HOVER,
+        hovertemplate=tr("overview.trend.hover", lang),
     )
 
 
-def temporal_figure(selected: pd.DataFrame, city: pd.DataFrame, filters: Filters) -> go.Figure:
+def temporal_figure(
+    selected: pd.DataFrame, city: pd.DataFrame, filters: Filters, lang: Lang = "pt"
+) -> go.Figure:
     """Keep transaction dispersion distinct from the city-reference median."""
     monthly = temporal_table(selected, filters)
     reference = (
@@ -182,38 +183,41 @@ def temporal_figure(selected: pd.DataFrame, city: pd.DataFrame, filters: Filters
     if not monthly["median"].notna().any() and (
         reference is None or not reference["median"].notna().any()
     ):
-        return empty_figure(TEMPORAL_EMPTY_MESSAGE)
+        return empty_figure(temporal_empty_message(lang), lang=lang)
     fig = go.Figure()
     plotted = [monthly["median"]]
     if reference is not None:
         plotted.append(reference["median"])
-    series = {kind: monthly.loc[monthly["property_type"].eq(kind)] for kind in TYPE_LABELS}
+    labels = type_labels(lang)
+    series = {kind: monthly.loc[monthly["property_type"].eq(kind)] for kind in labels}
     # Paint both bands before the medians so an overlapping fill cannot wash out a line.
     for property_type, rows in series.items():
         plotted.extend(_band(fig, rows, property_type))
-    for property_type, label in TYPE_LABELS.items():
+    for property_type, label in labels.items():
         rows = series[property_type]
         if rows.empty:
             continue
-        fig.add_trace(_monthly_median_trace(rows, property_type, label))
+        fig.add_trace(_monthly_median_trace(rows, property_type, label, lang=lang))
         if reference is not None:
             ref = reference.loc[reference["property_type"] == property_type]
-            fig.add_trace(_monthly_reference_trace(ref, label))
-    themed(fig)
-    _apply_time_axis(fig, filters, plotted)
+            fig.add_trace(_monthly_reference_trace(ref, label, lang=lang))
+    themed(fig, lang=lang)
+    _apply_time_axis(fig, filters, plotted, lang=lang)
     return fig
 
 
-def _map_hover_data(points: pd.DataFrame) -> list[list[str]]:
+def _map_hover_data(points: pd.DataFrame, lang: Lang = "pt") -> list[list[str]]:
     """Prepare map hovers and preserve the source neighbourhood for clicks."""
     hover_columns = ["neighbourhood", "property_type", "built_area_m2", "transaction_date"]
+    labels = type_labels(lang)
+    unknown = tr("shared.unknown_neighbourhood", lang)
     return [
         [
             str(name) if pd.notna(name) else "",
-            str(name).title() if pd.notna(name) else UNKNOWN_NEIGHBOURHOOD_LABEL,
-            TYPE_LABELS[property_type],
-            number(area, 1),
-            month_label(date),
+            str(name).title() if pd.notna(name) else unknown,
+            labels[property_type],
+            number(area, 1, lang=lang),
+            month_label(date, lang=lang),
         ]
         for name, property_type, area, date in points[hover_columns].itertuples(
             index=False, name=None
@@ -221,24 +225,34 @@ def _map_hover_data(points: pd.DataFrame) -> list[list[str]]:
     ]
 
 
-def _map_colourbar_ticks(lower: float, upper: float) -> tuple[list[float], list[str]]:
+def map_colourbar_ticks(
+    lower: float, upper: float, lang: Lang = "pt"
+) -> tuple[list[float], list[str]]:
     """Place open-ended labels around round interior colour-bar ticks."""
     if lower == upper:
-        return [lower], [number(lower)]
+        return [lower], [number(lower, lang=lang)]
     step = 10 ** floor(log10(upper - lower))
     interior = [i * step for i in range(floor(lower / step) + 1, ceil(upper / step))]
     return (
         [lower, *interior, upper],
-        [f"≤ {number(lower)}", *(number(tick) for tick in interior), f"≥ {number(upper)}"],
+        [
+            f"≤ {number(lower, lang=lang)}",
+            *(number(tick, lang=lang) for tick in interior),
+            f"≥ {number(upper, lang=lang)}",
+        ],
     )
 
 
-def map_figure(points: pd.DataFrame, style: str, scales: MapScales) -> go.Figure:
+def map_figure(
+    points: pd.DataFrame, style: str, scales: MapScales, lang: Lang = "pt"
+) -> go.Figure:
     """Draw area-scaled circles coloured by real price per m² on fixed scales."""
     if points.empty:
-        return empty_figure(MAP_EMPTY_MESSAGE, 540)
+        return empty_figure(tr("overview.map.empty", lang), 540, lang=lang)
     points = points.sort_values("built_area_m2", ascending=False, kind="stable")
-    tickvals, ticktext = _map_colourbar_ticks(scales["price_lower"], scales["price_upper"])
+    tickvals, ticktext = map_colourbar_ticks(
+        scales["price_lower"], scales["price_upper"], lang=lang
+    )
     fig = go.Figure(
         go.Scattermap(
             lat=points["lat"],
@@ -256,7 +270,10 @@ def map_figure(points: pd.DataFrame, style: str, scales: MapScales) -> go.Figure
                 "cmax": scales["price_upper"],
                 "showscale": True,
                 "colorbar": {
-                    "title": {"text": MAP_COLORBAR_TITLE, "font": {"size": 10, "color": INK}},
+                    "title": {
+                        "text": tr("overview.map.colorbar_title", lang),
+                        "font": {"size": 10, "color": INK},
+                    },
                     "thickness": 8,
                     "len": 0.82,
                     "outlinewidth": 0,
@@ -267,12 +284,12 @@ def map_figure(points: pd.DataFrame, style: str, scales: MapScales) -> go.Figure
                     "xpad": 8,
                 },
             },
-            customdata=_map_hover_data(points),
+            customdata=_map_hover_data(points, lang=lang),
             showlegend=False,
-            hovertemplate=MAP_HOVER,
+            hovertemplate=tr("overview.map.hover", lang),
         )
     )
-    themed(fig, height=540)
+    themed(fig, height=540, lang=lang)
     fig.update_layout(
         showlegend=False,
         map={
@@ -293,6 +310,7 @@ def neighbourhood_comparison_data(
     rows: Sequence[NeighbourhoodDistribution],
     city: pd.DataFrame,
     names: Sequence[str],
+    lang: Lang = "pt",
 ) -> ComparisonPlot:
     """Send only the visible curves and summaries to the browser."""
     styles = neighbourhood_styles(names)
@@ -323,12 +341,12 @@ def neighbourhood_comparison_data(
     return {
         "rows": visible,
         "city_median": float(city_median) if pd.notna(city_median) else None,
-        "axis_title": COMPARISON_AXIS_TITLE,
+        "axis_title": comparison_axis_title(lang),
     }
 
 
 def neighbourhood_trajectories_figure(
-    rows: pd.DataFrame, city: pd.DataFrame, filters: Filters
+    rows: pd.DataFrame, city: pd.DataFrame, filters: Filters, lang: Lang = "pt"
 ) -> go.Figure:
     """Compare source neighbourhoods with a city median pooled from raw records."""
     quarterly = temporal_table(rows, filters, neighbourhood=True)
@@ -348,10 +366,10 @@ def neighbourhood_trajectories_figure(
                 marker={"size": 4},
                 connectgaps=False,
                 customdata=[
-                    [quarter_label(quarter), number(n)]
+                    [quarter_label(quarter, lang=lang), number(n, lang=lang)]
                     for quarter, n in zip(subset["quarter"], subset["n"], strict=True)
                 ],
-                hovertemplate=TRAJECTORIES_HOVER,
+                hovertemplate=tr("overview.trajectories.hover", lang),
             )
         )
     # Same type and dates, but no geographical restriction. A pooled city median
@@ -362,19 +380,19 @@ def neighbourhood_trajectories_figure(
         go.Scatter(
             x=ref["quarter"],
             y=ref["median"],
-            name=CITY_NAME,
+            name=tr("shared.city_name", lang),
             mode="lines",
             line=dict(REFERENCE),
             connectgaps=False,
             customdata=[
-                [quarter_label(t), number(n)]
+                [quarter_label(t, lang=lang), number(n, lang=lang)]
                 for t, n in zip(ref["quarter"], ref["n"], strict=True)
             ],
-            hovertemplate=CITY_TRAJECTORY_HOVER,
+            hovertemplate=tr("overview.trajectories.city_hover", lang),
         )
     )
-    themed(fig, height=370)
-    _apply_time_axis(fig, filters, plotted)
+    themed(fig, height=370, lang=lang)
+    _apply_time_axis(fig, filters, plotted, lang=lang)
     # Show up to six rows before scrolling, preserving room for the trajectories.
     fig.update_layout(legend={"maxheight": 124})
     return fig

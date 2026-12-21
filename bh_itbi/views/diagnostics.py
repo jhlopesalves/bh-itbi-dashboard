@@ -61,8 +61,7 @@ def build_diagnostics_view(frame: pd.DataFrame, filters: Filters) -> Diagnostics
         distance=distance_table(rows),
         age_subtitle=age_subtitle(
             filters.property_type,
-            filters.start_year,
-            filters.end_year,
+            (filters.start_year, filters.end_year),
             has_neighbourhoods=bool(filters.neighbourhoods),
             adjusted="adjusted" in age.table,
         ),

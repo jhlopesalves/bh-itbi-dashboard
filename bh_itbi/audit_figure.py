@@ -7,7 +7,10 @@ from html import escape
 import numpy as np
 import pandas as pd
 
-from bh_itbi.config import INDEX_BASE
+from bh_itbi.config import INDEX_BASE, Lang
+from bh_itbi.formatting import currency, number
+from bh_itbi.sensitivity import PROTOCOL
+from bh_itbi.text.tables import tr
 
 WIDTH, HEIGHT = 760, 360
 LEFT, RIGHT, TOP, BOTTOM = 40, 196, 14, 34
@@ -23,6 +26,34 @@ class IndexSeries:
     label: str
     colour: str
     dash: str = ""
+
+
+def comparison_series(lang: Lang = "pt") -> tuple[IndexSeries, ...]:
+    """Return the four robustness comparison series with localised labels."""
+    specs = {spec.spec_id: spec for spec in PROTOCOL.specifications}
+    price = specs["price_floor_1000"].price_min
+    ratio = specs["ratio_floor_050"].ratio_min
+    if price is None or ratio is None:
+        raise ValueError("The comparison requires both protocol floors.")
+    return (
+        IndexSeries("baseline", tr("models.robustness.baseline", lang), "#1d6f73"),
+        IndexSeries(
+            "price_floor_1000",
+            tr("models.robustness.price_floor_1000", lang).format(
+                price=currency(price, lang=lang)
+            ),
+            "#b0612c",
+        ),
+        IndexSeries("huber_year", tr("models.robustness.huber_year", lang), "#5b4b8a"),
+        IndexSeries(
+            "ratio_floor_050",
+            tr("models.robustness.ratio_floor_050", lang).format(
+                ratio=number(ratio, 2, lang=lang)
+            ),
+            "#7a7a7a",
+            "5 4",
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -75,11 +106,16 @@ def _label_positions(targets: Sequence[float]) -> list[float]:
     return positions.tolist()
 
 
-def index_comparison_svg(index: pd.DataFrame, series: Sequence[IndexSeries]) -> str:
+def index_comparison_svg(
+    index: pd.DataFrame,
+    series: Sequence[IndexSeries] | None = None,
+    lang: Lang = "pt",
+) -> str:
     """Plot selected specification indices with the first series' 95% interval."""
+    chosen = comparison_series(lang) if series is None else series
     wide = index.pivot(index="quarter", columns="spec_id", values="index")
-    base = index.loc[index["spec_id"].eq(series[0].spec_id)].set_index("quarter")
-    shown = wide[[item.spec_id for item in series]]
+    base = index.loc[index["spec_id"].eq(chosen[0].spec_id)].set_index("quarter")
+    shown = wide[[item.spec_id for item in chosen]]
     low = float(min(shown.min().min(), base["lower"].min()))
     high = float(max(shown.max().max(), base["upper"].max()))
     scale = _Scale(tuple(wide.index.astype(str)), np.floor(low / 5) * 5, np.ceil(high / 5) * 5)
@@ -92,19 +128,19 @@ def index_comparison_svg(index: pd.DataFrame, series: Sequence[IndexSeries]) -> 
         f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {WIDTH} {HEIGHT}' {FONT}>",
         f"<rect width='{WIDTH}' height='{HEIGHT}' fill='#ffffff'/>",
         *_axes(scale),
-        f"<polygon points='{band}' fill='{series[0].colour}' fill-opacity='0.14'/>",
+        f"<polygon points='{band}' fill='{chosen[0].colour}' fill-opacity='0.14'/>",
     ]
-    ends = [float(shown[item.spec_id].iloc[-1]) for item in series]
+    ends = [float(shown[item.spec_id].iloc[-1]) for item in chosen]
     labels = _label_positions([scale.y(end) for end in ends])
     for item, end, label_y in zip(
-        reversed(series), reversed(ends), reversed(labels), strict=True
+        reversed(chosen), reversed(ends), reversed(labels), strict=True
     ):
-        width = 2.4 if item is series[0] else 1.6
+        width = 2.4 if item is chosen[0] else 1.6
         dash = f" stroke-dasharray='{item.dash}'" if item.dash else ""
         parts.append(
             f"<polyline points='{_points(scale, shown[item.spec_id].tolist())}' fill='none' "
             f"stroke='{item.colour}' stroke-width='{width}'{dash}/>"
             f"<text x='{WIDTH - RIGHT + 8}' y='{label_y + 4:.1f}' fill='{item.colour}'>"
-            f"{escape(item.label)}: {end:.1f}</text>"
+            f"{escape(item.label)}: {number(end, 1, lang=lang)}</text>"
         )
     return "\n".join([*parts, "</svg>"]) + "\n"
